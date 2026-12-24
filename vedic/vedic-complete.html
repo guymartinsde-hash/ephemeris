@@ -12664,7 +12664,8 @@ function skyDisc(){
     if(HOUSE_LBL==='txt')g+=`<text y="-6" text-anchor="middle" font-family="Crimson Pro,Georgia,serif" font-size="30" font-weight="700" fill="${ink}">${h}</text><text y="16" text-anchor="middle" font-family="Georgia,serif" font-size="13" font-weight="600" letter-spacing=".5" fill="${ink}">${HOUSE_WORD[h-1]}</text>`;
     else if(HOUSE_LBL==='emoji')g+=`<text y="4" text-anchor="middle" font-size="30">${HOUSE_EMO[h-1]}</text><text y="30" text-anchor="middle" font-family="Crimson Pro,Georgia,serif" font-size="17" font-weight="700" fill="${ink}">${h}</text>`;
     else if(HOUSE_IMG[h-1]){const L=HOUSE_IMG[h-1],n=L.length,RR=n>1?[.86,.68,.50]:[.80],SZ=n>1?[70,62,54]:[84],[nx,ny]=_xy(i*30+15,R_IN*(n>1?.37:.62));g='';
-      L.forEach((src,j)=>{const S=SZ[j],[ix,iy]=_xy(i*30+15,R_IN*RR[j]);g+=`<image href="${src}" x="${_f(ix-S/2)}" y="${_f(iy-S/2)}" width="${S}" height="${S}" preserveAspectRatio="xMidYMid meet" style="pointer-events:none"/>`});
+      L.forEach(([src,cap],j)=>{const S=SZ[j],[ix,iy]=_xy(i*30+15,R_IN*RR[j]);g+=`<image href="${src}" x="${_f(ix-S/2)}" y="${_f(iy-S/2-5)}" width="${S}" height="${S}" preserveAspectRatio="xMidYMid meet" style="pointer-events:none"/>`;
+        if(cap)g+=`<text x="${_f(ix)}" y="${_f(iy+S/2+5)}" text-anchor="middle" font-family="Georgia,serif" font-size="10.5" font-weight="600" letter-spacing=".3" fill="${ink}" style="pointer-events:none">${cap}</text>`});
       o+=`<g opacity=".95">${g}<text x="${_f(nx)}" y="${_f(ny+6)}" text-anchor="middle" font-family="Crimson Pro,Georgia,serif" font-size="17" font-weight="700" fill="${ink}" style="pointer-events:none">${h}</text></g>`;return}
     else g+=`<g transform="translate(-22,-40) scale(1.85)" fill="none" stroke="${ink}" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="${HOUSE_ICO[h-1]}"/></g><text y="24" text-anchor="middle" font-family="Crimson Pro,Georgia,serif" font-size="17" font-weight="700" fill="${ink}">${h}</text>`;
     o+=g+'</g>'});
@@ -13015,7 +13016,7 @@ const HOUSE_ICO=['M12 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM5 20c0-4 3.1-6.5 7
  'M6 8a2.2 2.2 0 1 0 0-.01M18 8a2.2 2.2 0 1 0 0-.01M12 18a2.2 2.2 0 1 0 0-.01M8 8h8M7 10l4 6M17 10l-4 6',
  'M12 19c-3-2-4.5-5-4.5-8.5 2.2 1 3.8 3.2 4.5 5.4.7-2.2 2.3-4.4 4.5-5.4 0 3.5-1.5 6.5-4.5 8.5zM3.5 14c2.4 0 4.6 2.4 8.5 5 3.9-2.6 6.1-5 8.5-5-1 3.2-4.4 6-8.5 6s-7.5-2.8-8.5-6zM12 9V5'];
 // arte própria das casas (img/casas/cN.webp); casa sem arte usa o ícone de linha
-const HOUSE_IMG=window.__HOUSE_IMG||[['img/casas/c1-a.webp','img/casas/c1-b.webp','img/casas/c1-c.webp']];
+const HOUSE_IMG=window.__HOUSE_IMG||[[['img/casas/c1-a.webp','Horizonte'],['img/casas/c1-b.webp','Corpo'],['img/casas/c1-c.webp','Persona']]];
 let HOUSE_LBL='icon',HOUSE_LBL_R=.80;try{HOUSE_LBL=localStorage.getItem('houseLbl')||'icon'}catch(e){}
 let HOUSE_PAL_ON=true;try{HOUSE_PAL_ON=localStorage.getItem('housePal')!=='el'}catch(e){}
 const HOUSE_MEAN=['identidade·corpo','recursos·valor','mente·comunicação','raízes·lar','criação·prazer','trabalho·saúde','parcerias·contratos','transformação·poder','visão·expansão','carreira·missão','comunidade·ideais','inconsciente·karma'];
@@ -13067,7 +13068,7 @@ function buildWheel(){
       const [nx,ny]=p2c(R_PD-12,mid),[mx,my]=p2c(R_IN+11,mid),rot=tanRot(mid);
       if(HOUSE_LBL==='ring'){svg.appendChild(txt(nx,ny,'Casa '+h,12,ET[houseEl(h)],{weight:'800',font:'Crimson Pro,"Noto Sans Symbols 2",serif',rotate:rot}));
       svg.appendChild(txt(mx,my,HOUSE_MEAN[h-1],9.5,'#7a6c4a',{weight:'600',font:'Georgia,serif',rotate:rot}));}
-      else{const [cx2,cy2]=p2c((R_IN+R_PD)/2,mid);svg.appendChild(txt(cx2,cy2,HOUSE_MEAN[h-1],10,'#7a6c4a',{weight:'600',font:'Georgia,serif',rotate:rot}))}
+      else if(!HOUSE_IMG[h-1]){const [cx2,cy2]=p2c((R_IN+R_PD)/2,mid);svg.appendChild(txt(cx2,cy2,HOUSE_MEAN[h-1],10,'#7a6c4a',{weight:'600',font:'Georgia,serif',rotate:rot}))}
     }else{
       hp.setAttribute('fill',EF[s.el]);hp.setAttribute('fill-opacity','1');
       hp.setAttribute('stroke','#cdbf9a');hp.setAttribute('stroke-width','0.8');svg.appendChild(hp);
