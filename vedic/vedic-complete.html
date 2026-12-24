@@ -12658,7 +12658,9 @@ function skyDisc(){
     const [x1,y1]=_xy(i*30,SKY_EARTH+6),[x2,y2]=_xy(i*30,R_IN),edge1=HOUSES_ON&&(i===ASC_SI2||i===(ASC_SI2+1)%12);
     o+=`<line x1="${_f(x1)}" y1="${_f(y1)}" x2="${_f(x2)}" y2="${_f(y2)}" stroke="${edge1?'#b58a2a':'#b9ad8f'}" stroke-width="${edge1?1.8:1}" opacity="${edge1?.95:.75}" style="pointer-events:none"/>`;
   }
-  o+=`<circle cx="${CXW}" cy="${CYW}" r="${R_IN}" fill="none" stroke="#b9ad8f" stroke-width="1" style="pointer-events:none"/>`;
+  // aro interno: some no trecho das casas com arte própria (a fatia continua até o anel)
+  SIGNS.forEach((sg,i)=>{if(HOUSES_ON&&HOUSE_LBL!=='ring'&&HOUSE_IMG[houseOf(i)-1])return;const [ax,ay]=_xy(i*30,R_IN),[bx,by]=_xy(i*30+30,R_IN);
+    o+=`<path d="M${_f(ax)},${_f(ay)} A${R_IN},${R_IN} 0 0 ${_xy(i*30+15,R_IN)&&((bx-ax)*(_xy(i*30+15,R_IN)[1]-ay)-(by-ay)*(_xy(i*30+15,R_IN)[0]-ax)>0?1:0)} ${_f(bx)},${_f(by)}" fill="none" stroke="#b9ad8f" stroke-width="1" style="pointer-events:none"/>`});
   if(HOUSES_ON&&HOUSE_LBL!=='ring')SIGNS.forEach((sg,i)=>{const h=houseOf(i),[x,y]=_xy(i*30+15,R_IN*HOUSE_LBL_R),ink=HOUSE_INK[h-1];
     let g=`<g transform="translate(${_f(x)},${_f(y)})" style="pointer-events:none" opacity=".9">`;
     if(HOUSE_LBL==='txt')g+=`<text y="-6" text-anchor="middle" font-family="Crimson Pro,Georgia,serif" font-size="30" font-weight="700" fill="${ink}">${h}</text><text y="16" text-anchor="middle" font-family="Georgia,serif" font-size="13" font-weight="600" letter-spacing=".5" fill="${ink}">${HOUSE_WORD[h-1]}</text>`;
@@ -12666,7 +12668,7 @@ function skyDisc(){
     else if(HOUSE_IMG[h-1]){const L=HOUSE_IMG[h-1],n=L.length,RR=n>1?[.86,.68,.50]:[.80],SZ=n>1?[70,62,54]:[84],[nx,ny]=_xy(i*30+15,R_IN*(n>1?.37:.62));g='';
       L.forEach(([src,cap],j)=>{const S=SZ[j],[ix,iy]=_xy(i*30+15,R_IN*RR[j]);g+=`<image href="${src}" x="${_f(ix-S/2)}" y="${_f(iy-S/2-5)}" width="${S}" height="${S}" preserveAspectRatio="xMidYMid meet" style="pointer-events:none"/>`;
         if(cap)g+=`<text x="${_f(ix)}" y="${_f(iy+S/2+5)}" text-anchor="middle" font-family="Georgia,serif" font-size="10.5" font-weight="600" letter-spacing=".3" fill="${ink}" style="pointer-events:none">${cap}</text>`});
-      o+=`<g opacity=".95">${g}<text x="${_f(nx)}" y="${_f(ny+6)}" text-anchor="middle" font-family="Crimson Pro,Georgia,serif" font-size="17" font-weight="700" fill="${ink}" style="pointer-events:none">${h}</text></g>`;return}
+      o+=`<g opacity=".95">${g}</g>`;return}
     else g+=`<g transform="translate(-22,-40) scale(1.85)" fill="none" stroke="${ink}" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="${HOUSE_ICO[h-1]}"/></g><text y="24" text-anchor="middle" font-family="Crimson Pro,Georgia,serif" font-size="17" font-weight="700" fill="${ink}">${h}</text>`;
     o+=g+'</g>'});
   return o;
@@ -13064,11 +13066,12 @@ function buildWheel(){
       const h=houseOf(i);
       hp.setAttribute('fill',HOUSE_PAL_ON?HOUSE_PAL[h-1][0]:EF[houseEl(h)]);hp.setAttribute('fill-opacity','1');
       {const ht=mk('title');ht.textContent='Casa '+h+' · elemento natural: '+EL_PT[houseEl(h)]+' · signo '+s.pt+' (regente '+s.ruler+')';hp.appendChild(ht);}
-      hp.setAttribute('stroke',h===1?'#b58a2a':'#cdbf9a');hp.setAttribute('stroke-width',h===1?'1.6':'0.8');svg.appendChild(hp);
+      if(HOUSE_IMG[h-1]&&HOUSE_LBL!=='ring'){hp.setAttribute('stroke','none')}else{hp.setAttribute('stroke',h===1?'#b58a2a':'#cdbf9a');hp.setAttribute('stroke-width',h===1?'1.6':'0.8')}svg.appendChild(hp);
       const [nx,ny]=p2c(R_PD-12,mid),[mx,my]=p2c(R_IN+11,mid),rot=tanRot(mid);
       if(HOUSE_LBL==='ring'){svg.appendChild(txt(nx,ny,'Casa '+h,12,ET[houseEl(h)],{weight:'800',font:'Crimson Pro,"Noto Sans Symbols 2",serif',rotate:rot}));
       svg.appendChild(txt(mx,my,HOUSE_MEAN[h-1],9.5,'#7a6c4a',{weight:'600',font:'Georgia,serif',rotate:rot}));}
       else if(!HOUSE_IMG[h-1]){const [cx2,cy2]=p2c((R_IN+R_PD)/2,mid);svg.appendChild(txt(cx2,cy2,HOUSE_MEAN[h-1],10,'#7a6c4a',{weight:'600',font:'Georgia,serif',rotate:rot}))}
+      else{const [cx2,cy2]=p2c((R_IN+R_PD)/2,mid);svg.appendChild(txt(cx2,cy2+1,String(h),20,HOUSE_INK[h-1],{weight:'700',font:'Crimson Pro,Georgia,serif'}))}
     }else{
       hp.setAttribute('fill',EF[s.el]);hp.setAttribute('fill-opacity','1');
       hp.setAttribute('stroke','#cdbf9a');hp.setAttribute('stroke-width','0.8');svg.appendChild(hp);
