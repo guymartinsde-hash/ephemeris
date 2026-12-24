@@ -12656,7 +12656,7 @@ function skyDisc(){
   // linhas das casas, do centro ao anel (as da 1ª casa em dourado — só em modo natal, que é quando ASC_SI2 tem sentido)
   for(let i=0;i<12;i++){
     const [x1,y1]=_xy(i*30,SKY_EARTH+6),[x2,y2]=_xy(i*30,R_IN),edge1=HOUSES_ON&&(i===ASC_SI2||i===(ASC_SI2+1)%12);
-    o+=`<line x1="${_f(x1)}" y1="${_f(y1)}" x2="${_f(x2)}" y2="${_f(y2)}" stroke="${edge1?'#b58a2a':'#b9ad8f'}" stroke-width="${edge1?1.8:1}" opacity="${edge1?.95:.75}" style="pointer-events:none"/>`;
+    if(!(HOUSES_ON&&HOUSE_PAL_ON))o+=`<line x1="${_f(x1)}" y1="${_f(y1)}" x2="${_f(x2)}" y2="${_f(y2)}" stroke="${edge1?'#b58a2a':'#b9ad8f'}" stroke-width="${edge1?1.8:1}" opacity="${edge1?.95:.75}" style="pointer-events:none"/>`; // com cor-tema, a cor já separa as casas
   }
   // aro interno: some no trecho das casas com arte própria (a fatia continua até o anel)
   SIGNS.forEach((sg,i)=>{if(HOUSES_ON&&HOUSE_LBL!=='ring'&&HOUSE_IMG[houseOf(i)-1])return;const [ax,ay]=_xy(i*30,R_IN),[bx,by]=_xy(i*30+30,R_IN);
@@ -12692,8 +12692,6 @@ function skyPlanets(){
   SKY_PL.forEach(pl=>{
     const p=pp[pl.id],deg=NAT[pl.id].deg,[zx,zy]=_xy(deg,R_IN),[dx,dy]=_xy(deg,R_IN-12);
     o+=`<g class="${pl.mod?'mod':''}" style="pointer-events:none">`
-      +`<line x1="${CXW}" y1="${CYW}" x2="${_f(p.x)}" y2="${_f(p.y)}" stroke="${pl.lc}66" stroke-width="0.7" stroke-dasharray="2,4"/>`
-      +`<line x1="${_f(p.x)}" y1="${_f(p.y)}" x2="${_f(zx)}" y2="${_f(zy)}" stroke="${pl.lc}88" stroke-width="0.8"/>`
       +`<circle cx="${_f(zx)}" cy="${_f(zy)}" r="2" fill="${pl.lc}"/>`
       +_T(dx,dy,Math.floor(((deg%360)+360)%360%30)+'°',{fs:11,fill:pl.lc,w:700,fam:'monospace',extra:'stroke="#faf8f4" stroke-width="2.4" paint-order="stroke"'})
       +`</g>`;
@@ -12773,8 +12771,6 @@ function skyPlanets(){
   SKY_NODES.forEach(nd=>{if(!NAT[nd.id])return;
     const deg=NAT[nd.id].deg,[px,py]=_xy(deg,R_IN-44),[zx,zy]=_xy(deg,R_IN),[dx,dy]=_xy(deg,R_IN-12);window.__natPos[nd.id]={x:px,y:py,s:20};
     o+=`<g class="plg" data-node="${nd.id}" style="cursor:pointer"><title>${nd.n} · ${SIGNS[Math.floor(deg/30)].pt} ${_dms(deg)}</title>`
-      +`<line x1="${CXW}" y1="${CYW}" x2="${_f(px)}" y2="${_f(py)}" stroke="${nd.lc}40" stroke-width="0.6" stroke-dasharray="2,4" style="pointer-events:none"/>`
-      +`<line x1="${_f(px)}" y1="${_f(py)}" x2="${_f(zx)}" y2="${_f(zy)}" stroke="${nd.lc}88" stroke-width="0.7" style="pointer-events:none"/>`
       +`<circle cx="${_f(zx)}" cy="${_f(zy)}" r="2" fill="${nd.lc}" style="pointer-events:none"/>`
       +`<circle cx="${_f(px)}" cy="${_f(py)}" r="13" fill="transparent"/>`
       +nodeArt(nd,px,py,1)
