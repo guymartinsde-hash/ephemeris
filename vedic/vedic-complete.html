@@ -12663,8 +12663,8 @@ function skyDisc(){
     let g=`<g transform="translate(${_f(x)},${_f(y)})" style="pointer-events:none" opacity=".9">`;
     if(HOUSE_LBL==='txt')g+=`<text y="-6" text-anchor="middle" font-family="Crimson Pro,Georgia,serif" font-size="30" font-weight="700" fill="${ink}">${h}</text><text y="16" text-anchor="middle" font-family="Georgia,serif" font-size="13" font-weight="600" letter-spacing=".5" fill="${ink}">${HOUSE_WORD[h-1]}</text>`;
     else if(HOUSE_LBL==='emoji')g+=`<text y="4" text-anchor="middle" font-size="30">${HOUSE_EMO[h-1]}</text><text y="30" text-anchor="middle" font-family="Crimson Pro,Georgia,serif" font-size="17" font-weight="700" fill="${ink}">${h}</text>`;
-    else if(HOUSE_IMG[h-1]){const L=HOUSE_IMG[h-1],n=L.length,S=n>1?44:84,OFF=9.2,[nx,ny]=_xy(i*30+15,R_IN*(n>1?.665:.62));g='';
-      L.forEach((src,j)=>{const [ix,iy]=_xy(i*30+15+(j-(n-1)/2)*OFF,R_IN*HOUSE_LBL_R);g+=`<image href="${src}" x="${_f(ix-S/2)}" y="${_f(iy-S/2)}" width="${S}" height="${S}" preserveAspectRatio="xMidYMid meet" style="pointer-events:none"/>`});
+    else if(HOUSE_IMG[h-1]){const L=HOUSE_IMG[h-1],n=L.length,RR=n>1?[.86,.68,.50]:[.80],SZ=n>1?[70,62,54]:[84],[nx,ny]=_xy(i*30+15,R_IN*(n>1?.37:.62));g='';
+      L.forEach((src,j)=>{const S=SZ[j],[ix,iy]=_xy(i*30+15,R_IN*RR[j]);g+=`<image href="${src}" x="${_f(ix-S/2)}" y="${_f(iy-S/2)}" width="${S}" height="${S}" preserveAspectRatio="xMidYMid meet" style="pointer-events:none"/>`});
       o+=`<g opacity=".95">${g}<text x="${_f(nx)}" y="${_f(ny+6)}" text-anchor="middle" font-family="Crimson Pro,Georgia,serif" font-size="17" font-weight="700" fill="${ink}" style="pointer-events:none">${h}</text></g>`;return}
     else g+=`<g transform="translate(-22,-40) scale(1.85)" fill="none" stroke="${ink}" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="${HOUSE_ICO[h-1]}"/></g><text y="24" text-anchor="middle" font-family="Crimson Pro,Georgia,serif" font-size="17" font-weight="700" fill="${ink}">${h}</text>`;
     o+=g+'</g>'});
