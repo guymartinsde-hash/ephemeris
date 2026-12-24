@@ -1,12 +1,13 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+<meta name="color-scheme" content="only light">
 <script>
 /* KOSMOS · dentro da casca (index.html): esconde as abas próprias e herda o acesso ao Claude da página-mãe */
 (function(){try{if(/[?&]kosmos=1/.test(location.search))document.documentElement.classList.add('in-kosmos');
 if(!window.claude&&window.parent!==window&&window.parent.claude)window.claude=window.parent.claude}catch(e){}})();
 </script>
-<style>.in-kosmos body>.tabs{display:none!important}.in-kosmos .view{height:100vh;height:100dvh}</style>
+<style>:root{color-scheme:only light}.in-kosmos body>.tabs{display:none!important}.in-kosmos .view{height:100vh;height:100dvh}</style>
 <script>
 /* IMG fallback · se img/ não estiver ao lado do HTML (arquivo aberto solto),
    busca a mesma imagem no GitHub Pages. Para mudar o local, altere só IMG_BASE. */
@@ -12649,7 +12650,7 @@ function skyDisc(){
   SIGNS.forEach((sg,i)=>{
     const pts=[[CXW,CYW]];for(let k=0;k<=15;k++)pts.push(_xy(i*30+30*k/15,R_IN));
     const d='M'+pts.map(p=>_f(p[0])+','+_f(p[1])).join(' L')+' Z';
-    o+=`<path d="${d}" fill="${HOUSES_ON?EF[houseEl(houseOf(i))]:EF[sg.el]}" style="pointer-events:none"/>`;
+    o+=`<path d="${d}" fill="${HOUSES_ON?(HOUSE_PAL_ON?HOUSE_PAL[houseOf(i)-1][0]:EF[houseEl(houseOf(i))]):EF[sg.el]}" style="pointer-events:none"/>`;
   });
   o+=`<circle cx="${CXW}" cy="${CYW}" r="${R_IN}" fill="url(#vw_veil)" style="pointer-events:none"/>`;
   // linhas das casas, do centro ao anel (as da 1ª casa em dourado — só em modo natal, que é quando ASC_SI2 tem sentido)
@@ -12986,6 +12987,9 @@ function showPlanetNatal(key){
 
 const HOUSE_EL=['fire','earth','air','water'];   // casa n ~ n-ésimo signo a partir de Áries: 1·5·9 fogo (dharma) · 2·6·10 terra (artha) · 3·7·11 ar (kama) · 4·8·12 água (moksha)
 const houseEl=h=>HOUSE_EL[(h-1)%4];
+// cor-tema de cada casa (tons pastel, mesma luminosidade: identificam sem poluir)
+const HOUSE_PAL=[['#f2cf8a','Eu · corpo · presença'],['#cfdc9a','Recursos · voz · família'],['#a9dcc0','Coragem · irmãos · comunicação'],['#a9cfe6','Lar · mãe · raízes'],['#f4b98f','Criatividade · filhos · alegria'],['#bfd0a0','Trabalho · saúde · serviço'],['#efb4c4','Parcerias · casamento'],['#bfa6d6','Transformação · crises · oculto'],['#ebd27a','Dharma · mestres · fé'],['#d9b48c','Carreira · missão · status'],['#9fc6ee','Ganhos · amigos · redes'],['#c9bfe8','Retiro · perdas · libertação']];
+let HOUSE_PAL_ON=false;try{HOUSE_PAL_ON=localStorage.getItem('housePal')==='tema'}catch(e){}
 const HOUSE_MEAN=['identidade·corpo','recursos·valor','mente·comunicação','raízes·lar','criação·prazer','trabalho·saúde','parcerias·contratos','transformação·poder','visão·expansão','carreira·missão','comunidade·ideais','inconsciente·karma'];
 let ASC_SI=Math.floor(NATAL.ASC/30);   // casas por signo inteiro: a 1ª casa é o signo do ASC
 const houseOf=i=>((i-ASC_SI+12)%12)+1;
@@ -14537,7 +14541,7 @@ function draw(){
   g.innerHTML=q;svg.appendChild(g);
 }
 // ── FIOS DE LUZ: o planeta do céu manda a sua própria matéria até o ponto natal que ele toca ──
-let fios=true;try{fios=localStorage.getItem('trFios')!=='0'}catch(e){}
+let fios=false;try{fios=localStorage.getItem('trFios')==='1'}catch(e){} // desligado por padrão: liga no ✦
 const SLOW=['Jupiter','Saturno','Urano','Netuno','Plutao','Rahu','Ketu'];
 const ASP=[[0,'conj'],[180,'tenso'],[90,'tenso'],[120,'harm'],[60,'harm']];
 const SH={ // a partícula de cada planeta e o tempo que ela leva para atravessar o fio
