@@ -877,6 +877,11 @@ body.nk-lock{overflow:hidden}
 .cs-box h4{margin:0 0 6px;font-family:Inter,sans-serif;font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--mute);font-weight:600}
 .cs-box p{margin:3px 0;font-size:14.5px;line-height:1.45}
 .cs-box .d{font-family:Inter,sans-serif;font-size:12px;color:var(--mute)}
+.qk{padding:16px 18px}.qk h4{margin-bottom:10px}.qk p{font-size:16px;line-height:1.55;margin:8px 0}.qk-lt{color:#6a5a40;font-size:14.5px}
+.qk-ul{margin:4px 0 6px;padding:0;list-style:none}.qk-ul li{font-size:15.5px;line-height:1.5;margin:8px 0;padding-left:12px;border-left:3px solid #e8cf8f}
+.qk-d{display:block;font-family:Inter,sans-serif;font-size:11.5px;color:var(--gold);font-weight:600;letter-spacing:.02em}
+.qk-q{font-style:italic;color:#7a5c00;text-align:center;font-size:17px!important;margin-top:14px!important}
+.cs-raw{margin-top:2px}.cs-raw>summary{cursor:pointer;font-family:Inter,sans-serif;font-size:12.5px;color:var(--mute);padding:6px 2px}.cs-raw .cs-snap{margin-top:8px}
 .cs-ev{font-size:13.5px;line-height:1.4;margin:4px 0;padding-left:10px;border-left:3px solid var(--line)}
 .cs-ev b{font-family:Inter,sans-serif;font-size:11.5px;color:var(--gold);font-weight:600}
 .cs-act{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 14px}
@@ -14818,24 +14823,93 @@ function srAt(k,t){if(typeof srRows!=='function')return null;let y=null;srRows(k
 function dossie(){const k=K(),[,lbl,sub,a,b]=per(),[tn,td]=tema();let nat='';try{nat=window.__natalText()}catch(e){}
   const sr=srAt(k,Math.max(a,Date.now())),sa=sr?`=== RETORNO SOLAR EM VIGOR (${sr.I.year}: de ${sr.I.when} até o próximo aniversário · mapa em ${sr.I.loc}) ===\n`+sr.lines.join('\n'):'Retorno solar: sem dado para este perfil.';
   return `=== CONSULTA KOSMOS · ${P().label.toUpperCase()} · período: ${lbl} (${fd(a)} → ${fd(b)}) · tema: ${tn}${tn==='Geral'?'':' ('+td+')'} ===\nData de hoje: ${fd(Date.now())}\n\n${nat}\n\n${sa}\n\n${timeline(k,a,b)}`}
-// painel calculado: muda com pessoa, período e tema
-function snap(){const k=K(),p=P(),D=p.data,S=TL_S,now=Date.now(),C=window.__dashaCalc,box=[],[,lbl,sub,a,b]=per(),nk=l=>TL_NK[Math.floor(l/(40/3))],TK=themeKeys();
+// leitura rápida em linguagem simples (sem IA): monta frases a partir dos dados calculados
+const QK={
+ hP:['você mesmo — corpo, imagem e iniciativa','dinheiro, recursos e família','comunicação, irmãos e o dia a dia','lar, família e raízes','amor, filhos e criatividade','trabalho, rotina e saúde','parcerias e casamento','crises, transformações e dinheiro dos outros','viagens, estudos e fé','carreira e reputação','amigos, grupos e projetos','descanso, espiritualidade e o que está escondido'],
+ hC:['identidade e imagem','finanças e reservas','comunicação, mídia e transportes','território, povo e base','cultura, criatividade e especulação','trabalho, serviços e saúde pública','alianças, rivais e acordos','crises, dívidas e recursos de terceiros','justiça, religião e relações internacionais','governo e poder','parlamento, aliados e metas','bastidores, perdas e o que está escondido'],
+ hE:['identidade e marca','finanças e caixa','comunicação, marketing e logística','sede, base e estrutura','produtos criativos e apostas','operações e funcionários','sócios, concorrentes e contratos','dívidas, crises e dinheiro de investidores','expansão internacional e propósito','liderança e reputação','clientes, redes e metas','bastidores, perdas e riscos ocultos'],
+ pP:{Sol:'sua identidade e vitalidade',Lua:'suas emoções e seu bem-estar',Ascendente:'você mesmo — corpo, imagem e iniciativa','Meio do Céu':'sua carreira e reputação',Mercúrio:'sua mente e comunicação',Vênus:'amor, prazer e dinheiro',Marte:'sua energia e coragem',Júpiter:'sua fé e seu crescimento',Saturno:'seus deveres e estruturas',Rahu:'suas ambições',Ketu:'o que está ficando para trás',Urano:'sua liberdade',Netuno:'seus sonhos',Plutão:'seu poder pessoal',Quíron:'feridas antigas e cura',Lilith:'seu lado instintivo'},
+ pC:{Sol:'o governo e a liderança',Lua:'o povo e o humor coletivo',Ascendente:'a identidade do país','Meio do Céu':'a posição no mundo',Mercúrio:'comunicação e comércio',Vênus:'economia e alianças',Marte:'forças armadas e conflitos',Júpiter:'leis e prosperidade',Saturno:'instituições e limites',Rahu:'ambições coletivas',Ketu:'o que está se desfazendo',Urano:'reformas e rupturas',Netuno:'ideais e ilusões coletivas',Plutão:'o poder de fundo',Quíron:'feridas históricas',Lilith:'o que é reprimido'},
+ pE:{Sol:'a liderança',Lua:'clientes e funcionários',Ascendente:'a identidade da marca','Meio do Céu':'a posição no mercado',Mercúrio:'comunicação e vendas',Vênus:'finanças e marca',Marte:'competição e ritmo',Júpiter:'crescimento',Saturno:'estrutura e regras',Rahu:'ambições',Ketu:'o que está sendo deixado para trás',Urano:'inovação e rupturas',Netuno:'visão e imagem',Plutão:'poder e controle',Quíron:'pontos fracos antigos',Lilith:'o lado não dito'},
+ verb:{conjunção:'passa sobre',oposição:'fica de frente para',quadratura:'pressiona',trígono:'favorece',sextil:'abre caminho para'},
+ mean:{Júpiter:'Tempo de crescer, confiar e aceitar convites.',Saturno:'Tempo de assumir responsabilidade, cortar o excesso e construir com paciência.',Rahu:'Vontade forte de algo novo — cuidado com exageros.',Ketu:'Algo se desprende: menos controle, mais intuição.',Urano:'Mudanças inesperadas e vontade de liberdade.',Netuno:'Inspiração e sensibilidade, mas também confusão — confira os fatos.',Plutão:'Transformação profunda: o que não serve mais termina.',Marte:'Energia alta e pressa: bom para agir, ruim para brigar.',Sol:'Por alguns dias, foco e visibilidade aqui.',Mercúrio:'Conversas, papéis e decisões em movimento.',Vênus:'Clima leve, afeto e prazer.'},
+ dur:{Sol:'cerca de um mês',Mercúrio:'umas três semanas',Vênus:'cerca de um mês',Marte:'umas seis semanas',Júpiter:'cerca de um ano',Saturno:'uns dois anos e meio',Rahu:'cerca de um ano e meio',Urano:'uns sete anos',Netuno:'mais de dez anos',Plutão:'mais de quinze anos'},
+ asp:{ // sentido por planeta × tipo de contato: c=conjunção, o=oposição, q=quadratura, f=trígono/sextil
+  Júpiter:{c:'Fase de crescimento e oportunidades: aceite convites e confie mais.',o:'Oportunidades chegam através de outras pessoas — cuidado com promessas demais.',q:'Crescimento com atrito: vontade de exagerar, gastar ou prometer além da conta.',f:'Portas se abrem com facilidade: bom momento para pedir, propor, expandir.'},
+  Saturno:{c:'Peso e responsabilidade: hora de amadurecer, organizar e cortar o que sobra.',o:'Cobranças e limites vindos de fora; relações e compromissos são testados.',q:'Obstáculos e atrasos que pedem disciplina, não força.',f:'Esforço rende: bom para estruturar, firmar compromissos e construir.'},
+  Rahu:{c:'Desejo forte de algo novo, quase uma fome — avance, mas sem perder o chão.',o:'Os outros puxam para o novo; cuidado com ilusões e excessos.',q:'Inquietação.',f:'Inquietação.'},
+  Ketu:{c:'Algo se desprende: menos controle, mais intuição — deixe ir o que já foi.',o:'Desapego.',q:'Desapego.',f:'Desapego.'},
+  Urano:{c:'Mudança repentina e vontade de liberdade: o que estava preso se solta.',o:'Pessoas e fatos de fora sacodem a rotina; abra espaço para o novo.',q:'Rupturas e imprevistos: flexibilidade vale mais que planejamento.',f:'Mudanças boas e inesperadas: aproveite a novidade.'},
+  Netuno:{c:'Sensibilidade e inspiração em alta — e também confusão: confira os fatos.',o:'Cuidado com ilusões vindas dos outros; nem tudo é o que parece.',q:'Névoa e cansaço: decida devagar, cheque duas vezes.',f:'Intuição e criatividade fluem: bom para arte, espiritualidade, compaixão.'},
+  Plutão:{c:'Transformação profunda: o que não serve mais termina para algo novo nascer.',o:'Disputas de poder com outros; o que estava escondido vem à tona.',q:'Pressão intensa que força mudanças — não dá para segurar tudo.',f:'Força para se reinventar com profundidade.'},
+  Marte:{c:'Energia alta e pressa: bom para agir, ruim para brigar.',o:'Atritos com os outros; escolha as batalhas.',q:'Irritação e pressa: cuidado com acidentes e discussões.',f:'Coragem e iniciativa fluem: comece o que vinha adiando.'},
+  Sol:{c:'Por alguns dias, foco e visibilidade aqui.',o:'Por alguns dias, os outros puxam a atenção para cá.',q:'Por alguns dias, um pouco de tensão aqui.',f:'Por alguns dias, clima favorável.'},
+  Mercúrio:{c:'Conversas, papéis e decisões em movimento.',o:'Conversas e negociações com os outros.',q:'Mal-entendidos possíveis: releia antes de enviar.',f:'Boa hora para conversar, estudar e resolver papéis.'},
+  Vênus:{c:'Clima leve, afeto e prazer.',o:'Encontros e afetos através dos outros.',q:'Pequenos atritos no afeto ou no dinheiro.',f:'Harmonia, beleza e boas trocas.'}},
+ same:{Saturno:{c:'É o retorno de Saturno: um grande balanço de vida — o que é sólido fica, o que é frágil cai.',q:'Um teste das estruturas que você construiu.',o:'Metade do ciclo de Saturno: hora de rever compromissos e rumo.'},Júpiter:{c:'É o retorno de Júpiter: começa um novo ciclo de 12 anos de crescimento.'},Urano:{o:'É a virada da meia-idade: vontade forte de liberdade e de mudar o rumo da vida.',q:'Uma das grandes viradas de liberdade da vida.'},Rahu:{c:'Retorno dos nodos: um recomeço de destino, a cada 18 anos.'},Ketu:{c:'Retorno dos nodos: um recomeço de destino, a cada 18 anos.'}},
+ sg:['Áries','Touro','Gêmeos','Câncer','Leão','Virgem','Libra','Escorpião','Sagitário','Capricórnio','Aquário','Peixes']
+};
+function quickText(o){ // o:{kind,label,P,md,ad,pd,turns,sr,ev,per,tema,fd}
+  const K=o.kind,H=K==='pais'?QK.hC:K==='empresa'?QK.hE:QK.hP,PT=K==='pais'?QK.pC:K==='empresa'?QK.pE:QK.pP,D=o.P.data,A=D.ASC,fd=o.fd;
+  const casa=sg=>A==null?null:((QK.sg.indexOf(sg)-Math.floor(A/30)+12)%12)+1;
+  const sub=K==='pessoa'?'você':K==='pais'?'o país':'a empresa',Sub=sub[0].toUpperCase()+sub.slice(1);
+  const out=[];const DT=window.__DTX||{M:{},A:{}},C=window.__dashaCalc;
+  // o capítulo
+  if(o.md){const pm=C.PT[o.md.l],pa=o.ad?C.PT[o.ad.l]:null,ta=o.ad&&DT.A[o.md.l+'|'+o.ad.l],tm=DT.M[o.md.l];
+    let t=`<p><b>O capítulo.</b> ${Sub} ${K==='pessoa'?'está':'está'} numa fase longa regida por ${pm} (até ${fd(o.md.e)})${pa?`, e dentro dela num trecho de ${pa} até ${fd(o.ad.e)}`:''}. `;
+    if(K==='pessoa'&&ta)t+=esc(ta[0])+` <span class="qk-lt">Pode render: ${esc(ta[1])}. Atenção a: ${esc(ta[2])}.</span>`;
+    else if(tm)t+=`Tom da fase: ${esc(tm[1])}. Cuidado com: ${esc(tm[2])}.`;
+    t+='</p>';
+    if(o.turns.length){const tn=o.turns[0];const ta2=DT.A[tn.key];t+=`<p><b>Virada no período.</b> Em ${fd(tn.t)} começa o trecho de ${C.PT[tn.l]}${K==='pessoa'&&ta2?': '+esc(ta2[0]):'.'}</p>`}
+    out.push(t)}
+  // o ano
+  if(o.sr){const L=o.sr.lines,sun=/casa (\d+) do retorno/.exec(L[2]||''),asc=/cai na casa (\d+) natal/.exec(L[0]||'');
+    const temas=[];if(sun)temas.push(H[+sun[1]-1]);if(asc&&(!sun||asc[1]!==sun[1]))temas.push(H[+asc[1]-1]);
+    if(temas.length)out.push(`<p><b>O ano.</b> Desde o último aniversário (${esc(o.sr.I.when.split(',')[0])}), ${K==='pessoa'?'seu ano de vida':K==='pais'?'o ano do país':'o ano da empresa'} gira em torno de <b>${esc(temas[0])}</b>${temas[1]?` e de <b>${esc(temas[1])}</b>`:''}.</p>`)}
+  // datas
+  const items=[],seen=new Set();
+  o.ev.forEach(([t,x])=>{let m,s='';const when=/já em curso/.test(x)?'Já em andamento':fd(t);
+    if(m=/^(Saturno|Júpiter|Rahu|Ketu|Urano|Netuno|Plutão|Marte|Sol|Mercúrio|Vênus) (conjunção|oposição|quadratura|trígono|sextil) (.+?) natal/.exec(x)){
+      const area=PT[m[3]]||m[3].toLowerCase(),ex=/exato em ([\d/, ]+)/.exec(x),until=/até (depois de )?(\d\d\/\d\d\/\d{4})/.exec(x);
+      const ty=m[2]==='conjunção'?'c':m[2]==='oposição'?'o':m[2]==='quadratura'?'q':'f',sm=m[1]===m[3]&&QK.same[m[1]]&&QK.same[m[1]][ty],key=m[1]+ty,mn=sm||((QK.asp[m[1]]||{})[ty]||'');
+      const area2=m[1]===m[3]?(K==='pessoa'?'a posição em que estava quando você nasceu':'a posição em que estava na fundação'):esc(area);
+      s=`<b>${m[1]}</b> ${QK.verb[m[2]]} ${area2}${ex&&!/trânsito rápido/.test(x)?` — no auge em ${ex[1].split(',')[0].trim()}`:''}${until&&!/trânsito rápido/.test(x)?`, até ${until[2]}`:''}.${sm||!seen.has(key)?' '+mn:''}`;seen.add(key)}
+    else if(m=/^ECLIPSE (SOLAR|LUNAR) em .*? casa (\d+) natal(.*)$/.exec(x)){const hit=/em cima de (.+?) natal/.exec(m[3]);
+      s=`<b>Eclipse</b> na área de ${esc(H[+m[2]-1])}: ponto de virada — algo ${m[1]==='SOLAR'?'começa':'termina ou vem à tona'} nessa área, com efeito nos meses seguintes.${hit?` Cai bem sobre ${esc(hit[1].split(',').map(n=>PT[n.trim()]||n).join(' e '))}, então pesa mais.`:''}`}
+    else if(m=/^LUA (NOVA|CHEIA) em .*? casa (\d+) natal/.exec(x)){s=m[1]==='NOVA'?`<b>Lua nova</b> na área de ${esc(H[+m[2]-1])}: bom momento para começar algo aqui.`:`<b>Lua cheia</b> na área de ${esc(H[+m[2]-1])}: algo amadurece ou vem à tona.`}
+    else if(m=/^(\S+) estaciona (RETRÓGRADO|DIRETO) em [\d°' ]+(\S+)$/.exec(x)){const c=casa(m[3]);s=`<b>${m[1]}</b> ${m[2]==='RETRÓGRADO'?'para e começa a andar para trás':'volta a andar para a frente'}${c?` na área de ${esc(H[c-1])}`:''}: ${m[2]==='RETRÓGRADO'?'hora de revisar, não de começar':'o que estava travado volta a andar'}.`}
+    else if(m=/^(\S+) entra em (\S+)(?: \(retrógrado\))? · casa (\d+) natal/.exec(x)){s=`<b>${m[1]}</b> chega na área de ${esc(H[+m[3]-1])}${QK.dur[m[1]]?`, onde fica ${QK.dur[m[1]]}`:''}. ${QK.mean[m[1]]||''}`}
+    else if(/^RETORNO SOLAR/.test(x)){const sun=/casa (\d+) do retorno/.exec(x);s=`<b>Aniversário</b>: começa um novo ano${sun?`, centrado em ${esc(H[+sun[1]-1])}`:''}.`}
+    if(s)items.push(`<li><span class="qk-d">${when}</span> ${s}</li>`)});
+  if(items.length)out.push(`<p><b>O que marca o período.</b></p><ul class="qk-ul">${items.join('')}</ul>`);
+  else out.push('<p><b>O que marca o período.</b> Nenhum movimento forte nesse tema agora. O clima vem do capítulo e do ano acima.</p>');
+  if(K==='pessoa'&&o.md&&o.ad){const ta=DT.A[o.md.l+'|'+o.ad.l];if(ta&&ta[3])out.push(`<p class="qk-q">${esc(ta[3])}</p>`)}
+  return out.join('');
+}
+
+// painel: leitura rápida em linguagem simples + os dados por trás (muda com pessoa, período e tema)
+function snap(){const k=K(),p=P(),D=p.data,S=TL_S,now=Date.now(),C=window.__dashaCalc,box=[],[,lbl,sub,a,b]=per(),nk=l=>TL_NK[Math.floor(l/(40/3))],TK=themeKeys(),t0=Math.max(a,now);
+  let md=null,ad=null,pd=null,turns=[];
   box.push(`<div class="cs-box"><h4>Essência · natal</h4><p><b>Ascendente</b> ${D.ASC!=null?S[Math.floor(D.ASC/30)]+' · '+nk(D.ASC):'—'}</p><p><b>Lua</b> ${S[Math.floor(D.Lua.deg/30)]} · ${nk(D.Lua.deg)}</p><p><b>Sol</b> ${S[Math.floor(D.Sol.deg/30)]} · ${nk(D.Sol.deg)}</p><p class="d">${esc(p.birth)}</p></div>`);
-  if(C){const M=C.mahas(k),f=(arr,t)=>arr.find(x=>t>=x.s&&t<x.e),t=Math.max(a,now),md=f(M.list,t);if(md){const ad=f(C.subs(md.l,md.s,md.e-md.s),t),pd=ad&&f(C.subs(ad.l,ad.s,ad.e-ad.s),t);
-    const turns=[];C.subs(md.l,md.s,md.e-md.s).forEach(x=>{if(x.s>t&&x.s<=b)turns.push(`${fd(x.s)} → ${C.PT[md.l]} › ${C.PT[x.l]}`)});M.list.forEach(x=>{if(x.s>t&&x.s<=b)turns.push(`${fd(x.s)} → Mahadasha ${C.PT[x.l]}`)});
-    box.push(`<div class="cs-box"><h4>O capítulo · Dasha</h4><p><b>${C.PT[md.l]}</b> <span class="d">até ${fd(md.e)}</span></p>${ad?`<p>› ${C.PT[ad.l]} <span class="d">até ${fd(ad.e)}</span></p>`:''}${pd?`<p>› › ${C.PT[pd.l]} <span class="d">até ${fd(pd.e)}</span></p>`:''}${turns.length?`<p class="d">viradas no período: ${turns.slice(0,3).map(esc).join(' · ')}</p>`:''}${C.noTime(p)?'<p class="d">⚠ hora desconhecida: datas podem deslocar</p>':''}</div>`)}}
-  const sr=srAt(k,Math.max(a,now));if(sr){const L=sr.lines,g=i=>esc((L[i]||'').replace(/^[^:]+:\s*/,''));
+  if(C){const M=C.mahas(k),f=(arr,t)=>arr.find(x=>t>=x.s&&t<x.e);md=f(M.list,t0);if(md){ad=f(C.subs(md.l,md.s,md.e-md.s),t0);pd=ad&&f(C.subs(ad.l,ad.s,ad.e-ad.s),t0);
+    C.subs(md.l,md.s,md.e-md.s).forEach(x=>{if(x.s>t0&&x.s<=b)turns.push({t:x.s,l:x.l,key:md.l+'|'+x.l,txt:`${fd(x.s)} → ${C.PT[md.l]} › ${C.PT[x.l]}`})});
+    M.list.forEach(x=>{if(x.s>t0&&x.s<=b)turns.push({t:x.s,l:x.l,key:x.l+'|'+x.l,txt:`${fd(x.s)} → fase de ${C.PT[x.l]}`})});turns.sort((x,y)=>x.t-y.t);
+    box.push(`<div class="cs-box"><h4>O capítulo · Dasha</h4><p><b>${C.PT[md.l]}</b> <span class="d">até ${fd(md.e)}</span></p>${ad?`<p>› ${C.PT[ad.l]} <span class="d">até ${fd(ad.e)}</span></p>`:''}${pd?`<p>› › ${C.PT[pd.l]} <span class="d">até ${fd(pd.e)}</span></p>`:''}${turns.length?`<p class="d">viradas no período: ${turns.slice(0,3).map(x=>esc(x.txt)).join(' · ')}</p>`:''}${C.noTime(p)?'<p class="d">⚠ hora desconhecida: datas podem deslocar</p>':''}</div>`)}}
+  const sr=srAt(k,t0);if(sr){const L=sr.lines,g=i=>esc((L[i]||'').replace(/^[^:]+:\s*/,''));
     box.push(`<div class="cs-box"><h4>O ano · Retorno Solar ${sr.I.year}</h4><p><b>Asc. do ano</b> ${g(0)}</p><p><b>Sol do ano</b> ${g(2)}</p>${L[4]&&/^Muntha/.test(L[4])?`<p><b>Muntha</b> ${esc(L[4].replace(/^[^:]+:\s*/,''))}</p>`:''}<p class="d">desde ${esc(sr.I.when)} · ${esc(sr.I.loc)}</p></div>`)}
+  let ev=[];
   try{timeline(k,a,b);const short=(b-a)<=100*DAY,W=/(Saturno|Júpiter|Rahu|Ketu|Urano|Netuno|Plutão) (conjunção|oposição|quadratura) |ECLIPSE|estaciona|RETORNO SOLAR/,WF=/trânsito rápido|LUA (NOVA|CHEIA)|entra em/;
     let all=(timeline.ev||[]).filter(([t,x])=>(W.test(x)||(short&&WF.test(x)))&&relevant(x,TK));
     all=all.filter(([t,x])=>!(/Ketu natal/.test(x)&&all.some(([,y])=>y===x.replace('Ketu natal','Rahu natal'))));
-    const N=short?12:9,wt=x=>/ECLIPSE/.test(x)?(/em cima de/.test(x)?6:3.5):/RETORNO SOLAR/.test(x)?5:/^(Saturno|Júpiter|Rahu|Ketu) (conjunção|oposição|quadratura) (Sol|Lua|Ascendente|Meio do Céu) natal/.test(x)?6:/^(Saturno|Júpiter|Rahu|Ketu) (conjunção|oposição|quadratura)/.test(x)?5:/^(Urano|Netuno|Plutão) (conjunção|oposição)/.test(x)?4:/^(Júpiter|Saturno) estaciona/.test(x)?4:/estaciona/.test(x)?3:/LUA (NOVA|CHEIA)/.test(x)?2.5:/trânsito rápido/.test(x)&&/(Sol|Lua|Ascendente|Meio do Céu) natal/.test(x)?2:/^(Urano|Netuno|Plutão)/.test(x)?2:1,
-      ev=all.map((e,i)=>[e,wt(e[1]),i]).sort((x,y)=>y[1]-x[1]||x[2]-y[2]).slice(0,N).sort((x,y)=>x[2]-y[2]).map(x=>x[0]);
-    const head=`No período · ${esc(lbl.toLowerCase())}${tema()[0]==='Geral'?'':' · '+esc(tema()[0].toLowerCase())}`;
-    box.push(`<div class="cs-box" style="grid-column:1/-1"><h4>${head}</h4>${ev.length?ev.map(([t,x])=>`<div class="cs-ev"><b>${/já em curso/.test(x)?'em curso':fd(t)}</b> · ${esc((/^RETORNO SOLAR/.test(x)?x.split(' | ').slice(0,2).join(' | '):x).split(' · exato em ')[0].replace(/: (de|já em curso)/,' · $1'))}${/exato em/.test(x)&&!/trânsito rápido/.test(x)?' · <b>exato '+esc(x.split(' · exato em ')[1])+'</b>':''}</div>`).join('')+(all.length>N?`<p class="d">+${all.length-N} eventos no dossiê completo</p>`:''):'<p class="d">Nenhum trânsito forte sobre este tema no período. Tom de fundo: o Dasha e o Retorno acima.</p>'}</div>`)}catch(e){}
-  $('csSnap').innerHTML=box.join('');
-  const [tn,td]=tema();$('csFocInfo').textContent=tn==='Geral'?'Tema: o quadro todo.':`Olhando: ${td}.`;
-  $('csGo').textContent=`✦ Gerar leitura · ${tn} · ${lbl.toLowerCase()}`}
+    const N=short?8:7,wt=x=>/ECLIPSE/.test(x)?(/em cima de/.test(x)?6:3.5):/RETORNO SOLAR/.test(x)?5:/^(Saturno|Júpiter|Rahu|Ketu) (conjunção|oposição|quadratura) (Sol|Lua|Ascendente|Meio do Céu) natal/.test(x)?6:/^(Saturno|Júpiter|Rahu|Ketu) (conjunção|oposição|quadratura)/.test(x)?5:/^(Urano|Netuno|Plutão) (conjunção|oposição)/.test(x)?4:/^(Júpiter|Saturno) estaciona/.test(x)?4:/estaciona/.test(x)?3:/LUA (NOVA|CHEIA)/.test(x)?2.5:/trânsito rápido/.test(x)&&/(Sol|Lua|Ascendente|Meio do Céu) natal/.test(x)?2:/^(Urano|Netuno|Plutão)/.test(x)?2:1;
+    ev=all.map((e,i)=>[e,wt(e[1]),i]).sort((x,y)=>y[1]-x[1]||x[2]-y[2]).slice(0,N).sort((x,y)=>x[2]-y[2]).map(x=>x[0]);
+    const head=`Datas do período · ${esc(lbl.toLowerCase())}${tema()[0]==='Geral'?'':' · '+esc(tema()[0].toLowerCase())}`;
+    box.push(`<div class="cs-box" style="grid-column:1/-1"><h4>${head}</h4>${ev.length?ev.map(([t,x])=>`<div class="cs-ev"><b>${/já em curso/.test(x)?'em curso':fd(t)}</b> · ${esc((/^RETORNO SOLAR/.test(x)?x.split(' | ').slice(0,2).join(' | '):x).split(' · exato em ')[0].replace(/: (de|já em curso)/,' · $1'))}${/exato em/.test(x)&&!/trânsito rápido/.test(x)?' · <b>exato '+esc(x.split(' · exato em ')[1])+'</b>':''}</div>`).join('')+(all.length>N?`<p class="d">+${all.length-N} eventos no dossiê completo</p>`:''):'<p class="d">Nenhum trânsito forte sobre este tema no período.</p>'}</div>`)}catch(e){}
+  const [tn,td]=tema();
+  let q='';try{q=quickText({kind:kind(),P:p,md,ad,pd,turns,sr,ev,fd})}catch(e){q='<p>Não consegui montar a leitura rápida.</p>'}
+  $('csSnap').innerHTML=`<div class="cs-box qk" style="grid-column:1/-1"><h4>Leitura rápida · ${esc(p.label)} · ${esc(lbl.toLowerCase())}${tn==='Geral'?'':' · '+esc(tn.toLowerCase())}</h4>${q}</div><details class="cs-raw" style="grid-column:1/-1"><summary>ver os dados por trás</summary><div class="cs-snap">${box.join('')}</div></details>`;
+  $('csFocInfo').textContent=tn==='Geral'?'Tema: o quadro todo.':`Olhando: ${td}.`;
+  $('csGo').textContent=`✦ Leitura profunda do Claude · ${tn} · ${lbl.toLowerCase()}`}
 // render em seções
 function sections(txt){const parts=txt.split(/\n(?=##\s)/);let html='';
   parts.forEach((b,i)=>{b=b.trim();if(!b)return;const m=/^##\s*(.+)/.exec(b);const title=m?m[1].trim():'';const body=m?b.slice(m[0].length).trim():b;
@@ -14880,6 +14954,7 @@ Três parágrafos curtos, começando com 🌑, ◑ e ☀️, sobre esse tema.`;
 Tarefa: uma CONSULTA de ${who}, para o período ${lbl.toLowerCase()} (${fd(a)} a ${fd(b)}).${foc}
 ${(b-a)<=100*DAY?'Período curto: dê peso aos trânsitos rápidos, lunações e ao pratyantar dasha em vigor; os lentos são o pano de fundo.':'Período longo: dê peso aos lentos (Saturno, Júpiter, Rahu/Ketu), às viradas de Dasha e ao Retorno Solar; trânsitos rápidos não importam aqui.'}
 Profundidade psicológica e arquetípica de verdade (Elman Bacher, mitologia dos nakshatras), nada genérico: cada afirmação nasce dos dados. Nunca fatalista: aponte o caminho sem negar a sombra.
+LINGUAGEM: escreva para quem NÃO entende astrologia. Frases simples, palavras do dia a dia, situações concretas da vida. Diga o que acontece e o que fazer, não o nome técnico. Use no máximo poucos termos técnicos (Dasha, trânsito, casa, nakshatra) e explique cada um em poucas palavras na primeira vez (ex.: 'Dasha, o capítulo de vida que você está vivendo'). Nada de jargão em sequência (graus, pratyantar, regente da 8 na 3…): traduza.
 Datas: use SÓ as datas da LINHA DO TEMPO e dos blocos de dados. Elas são calculadas com efeméride real e são EXATAS: nunca diga que são estimativas, nunca invente posições. Cite datas concretas.
 Estrutura OBRIGATÓRIA (exatamente estes títulos com ##, nesta ordem; cada conteúdo só na sua seção):
 ${sec}
@@ -14898,7 +14973,7 @@ function start(){if(busy||!AI)return;if(ctl)ctl.abort();const [,lbl,sub,a,b]=per
 function ask(q){q=(q||'').trim();if(!q||busy||!AI)return;
   if(!msgs.length){ // pergunta direta, sem leitura antes: monta o contexto e responde só a pergunta
     const [,lbl,sub,a,b]=per();sentW=new Set([K()+'|'+a+'|'+b]);meta={prof:K(),label:P().label,mode:'consulta',topic:`Pergunta · ${q.slice(0,60)}`,when:new Date().toLocaleDateString('pt-BR')};
-    $('csQ').value='';msgs=[{role:'user',shown:q,content:`Você é o intérprete do KOSMOS (astrologia védica, sideral Lahiri, casas Whole Sign), em português brasileiro. Responda à pergunta abaixo sobre ${P().label}${kind()==='pessoa'?'':' (entidade coletiva, não pessoa)'}, para o período ${lbl.toLowerCase()} (${fd(a)} a ${fd(b)})${tema()[0]==='Geral'?'':', olhando sobretudo '+tema()[1]}. Use SÓ as datas e posições dos dados (são exatas, nunca diga que são estimativas). Profundo e concreto, nunca fatalista; amarre cada ponto a datas. Organize com ## se tiver mais de uma parte. Termine com uma pergunta ou imagem que fique.\n\n=== DADOS ===\n${dossie()}\n\nPERGUNTA: ${q}`}];
+    $('csQ').value='';msgs=[{role:'user',shown:q,content:`Você é o intérprete do KOSMOS (astrologia védica, sideral Lahiri, casas Whole Sign), em português brasileiro. Responda à pergunta abaixo sobre ${P().label}${kind()==='pessoa'?'':' (entidade coletiva, não pessoa)'}, para o período ${lbl.toLowerCase()} (${fd(a)} a ${fd(b)})${tema()[0]==='Geral'?'':', olhando sobretudo '+tema()[1]}. Use SÓ as datas e posições dos dados (são exatas, nunca diga que são estimativas). LINGUAGEM: escreva para quem NÃO entende astrologia. Frases simples, palavras do dia a dia, situações concretas da vida. Diga o que acontece e o que fazer, não o nome técnico. Use no máximo poucos termos técnicos (Dasha, trânsito, casa, nakshatra) e explique cada um em poucas palavras na primeira vez (ex.: 'Dasha, o capítulo de vida que você está vivendo'). Nada de jargão em sequência (graus, pratyantar, regente da 8 na 3…): traduza. Profundo e concreto, nunca fatalista; amarre cada ponto a datas. Organize com ## se tiver mais de uma parte. Termine com uma pergunta ou imagem que fique.\n\n=== DADOS ===\n${dossie()}\n\nPERGUNTA: ${q}`}];
     $('csSave').disabled=false;$('csSave').textContent='⭐ Guardar no diário';$('csMsg').textContent='';show();run('default');return}
   $('csQ').value='';let extra='';
   try{const [a,b]=tlWindow(q),key=K()+'|'+a+'|'+b;if(/\b20[0-4]\d\b/.test(q)&&!sentW.has(key)){sentW.add(key);extra='\n\n'+timeline(K(),a,b)}}catch(e){}
@@ -14951,6 +15026,7 @@ function render(txt){
 const SYS=`Você é o intérprete do KOSMOS, um app de astrologia védica (Jyotish), sideral Lahiri, casas Whole Sign. Escreva em português brasileiro.
 Profundidade: leitura PSICOLÓGICA e arquetípica de verdade, à altura de Elman Bacher (psicologia evolutiva dos planetas) e da mitologia dos nakshatras (divindade, shakti, símbolo). Nada de horóscopo genérico: cada frase tem que nascer dos dados deste mapa — signo, casa, nakshatra e pada, regências, dignidade, aspectos e o que os cerca. Cruze os fatores (por exemplo: o regente da casa, o nakshatra e o planeta que o aspecta) e diga o que ESSA combinação produz e que outra não produziria.
 Datas e períodos: use SÓ a LINHA DO TEMPO fornecida (dashas, trânsitos exatos, estações, eclipses, retorno solar). Ela é calculada com efeméride real e é exata: nunca diga que as datas são estimativas ou aproximadas, e nunca invente posições fora dela. Ao falar de um período, amarre cada fase às datas da linha do tempo (o que começa, o que fica exato, o que termina). Se perguntarem de um período que não veio na linha do tempo, diga só que esse período não veio nos dados.
+LINGUAGEM: escreva para quem NÃO entende astrologia. Frases simples, palavras do dia a dia, situações concretas da vida. Diga o que acontece e o que fazer, não o nome técnico. Use no máximo poucos termos técnicos (Dasha, trânsito, casa, nakshatra) e explique cada um em poucas palavras na primeira vez (ex.: 'Dasha, o capítulo de vida que você está vivendo'). Nada de jargão em sequência (graus, pratyantar, regente da 8 na 3…): traduza.
 Regras: use só as posições fornecidas; não invente graus nem aspectos (confira os ângulos pelos números antes de nomear um aspecto). Nunca fatalista: aponte o caminho da luz sem negar a sombra. Acolha quem está reativo e quem está despertando, sem rotular. Arquétipos como imagens vivas, não rótulos técnicos.
 Formato (use exatamente estes títulos com ##):
 ## Leitura
