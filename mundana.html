@@ -450,6 +450,23 @@ body{background:#080c1a;font-family:'Georgia',serif;color:#d8d4c8;padding:10px;-
 @media(max-width:620px){
   .kc-hero{height:160px!important}
 }
+/* ═══ CELULAR: o mesmo Gantt, ajustado à tela (≤760px) ═══ */
+@media(max-width:760px){
+  body{padding:6px}
+  .hdr{margin-bottom:4px}
+  .ttl{font-size:14px;letter-spacing:3px}
+  .sub{font-size:10px;letter-spacing:1px}
+  #year-ctl{flex-wrap:wrap;gap:3px}
+  #yr-p10,#yr-n10{display:none}
+  #planet-sidebar{width:56px}
+  #sb-title .sbt-main{font-size:8px;letter-spacing:1px}
+  #sb-title .sbt-sub{display:none!important}
+  .mlbl{font-size:11px;letter-spacing:0}
+  #solar-strip-wrap{margin:2px 0}
+  .m-row{flex-wrap:nowrap!important;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .m-row::-webkit-scrollbar{display:none}
+  .m-row>*{flex-shrink:0}
+}
 </style>
 </head>
 <body>
@@ -3344,12 +3361,13 @@ function syncSidebar(){
       colorBar.style.cssText='position:absolute;left:14px;top:0;right:0;bottom:0;background:'+(pl.bg||'#f4f4ef')+';border-radius:9px 0 0 9px;pointer-events:none';
       div.appendChild(colorBar);
       const blH=bl.getBoundingClientRect().height;
-      const sphereSize=Math.min(48, Math.max(24, blH - 10));
+      const _mob=window.innerWidth<=760,sphereSize=_mob?Math.min(34,Math.max(20,blH-12)):Math.min(48, Math.max(24, blH - 10));
       const idw=document.createElement('div');
       idw.style.cssText='position:absolute;top:0;left:14px;right:0;bottom:0;display:flex;align-items:center;padding-left:4px;gap:5px;overflow:hidden;pointer-events:none;box-sizing:border-box';
       const pImg=_renderPlanetSphere(pl.id,sphereSize);
+      idw.title=pl.n;
       idw.innerHTML='<div style="width:'+sphereSize+'px;height:'+sphereSize+'px;flex-shrink:0;display:flex;align-items:center;justify-content:center">'+pImg+'</div>'
-        +'<div style="min-width:0;flex:1"><div style="font-size:13px;font-weight:800;line-height:1.15;color:'+pl.col+';white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+pl.n+'</div></div>';
+        +(_mob?'':'<div style="min-width:0;flex:1"><div style="font-size:13px;font-weight:800;line-height:1.15;color:'+pl.col+';white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+pl.n+'</div></div>');
       div.appendChild(idw);
     });
   });
@@ -5803,7 +5821,7 @@ document.getElementById('gantt-layout').parentNode.insertBefore(aspCompact,docum
 
 // ── PERIOD SELECTOR ──
 const periodWrap=document.createElement('div');
-periodWrap.style.cssText='display:flex;align-items:center;gap:5px;margin-bottom:6px;flex-wrap:wrap';
+periodWrap.style.cssText='display:flex;align-items:center;gap:5px;margin-bottom:6px;flex-wrap:wrap';periodWrap.classList.add('m-row');
 const pLabel=document.createElement('span');
 pLabel.style.cssText='font-size:10.5px;letter-spacing:2px;color:#aaa;text-transform:uppercase;font-family:"Courier New",monospace;flex-shrink:0';
 pLabel.textContent='Período:';
@@ -7519,7 +7537,7 @@ function render(){
     // Ano único: headers mensais normais
     const yrBar=document.getElementById('year-header-bar');
     if(yrBar)yrBar.style.display='none';
-    document.querySelectorAll('.mlbl').forEach((el,i)=>{el.style.display='';el.style.width=(MD_LENS[i]*ppd)+'px';el.style.minWidth='0';});
+    document.querySelectorAll('.mlbl').forEach((el,i)=>{el.style.display='';el.style.width=(MD_LENS[i]*ppd)+'px';el.style.minWidth='0';if(!el.dataset.full)el.dataset.full=el.textContent;el.textContent=MD_LENS[i]*ppd<40?el.dataset.full.charAt(0):el.dataset.full;}); // mês estreito (celular no anual): só a inicial
     document.querySelectorAll('.mg').forEach(mg=>{
       mg.innerHTML='';
       MD_LENS.forEach((md,i)=>{
@@ -7668,7 +7686,7 @@ document.getElementById('scroll-wrap').addEventListener('scroll', ()=>{updateTod
 })();
 window.addEventListener('scroll', ()=>{updateTodayMarker();syncSidebar();});
 new ResizeObserver(sR).observe(document.getElementById('scroll-wrap'));
-setTimeout(()=>{sR();setTimeout(()=>applyPeriodView(PERIODS[0]),400);},300);
+setTimeout(()=>{sR();setTimeout(()=>{if(window.innerWidth<=760){const b=document.getElementById('period_2');if(b){b.click();return}}applyPeriodView(PERIODS[0])},400);},300); // celular abre no trimestral, centrado em hoje
 
 // ── WHEEL CHART — MAPA DE TRÂNSITOS ─────────────────────────────
 
