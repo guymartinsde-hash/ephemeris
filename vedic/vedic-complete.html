@@ -860,9 +860,16 @@ body.nk-lock{overflow:hidden}
 .cs-wrap{max-width:980px;margin:0 auto;padding:18px 16px 70px}
 .cs-wrap h1{font-weight:normal;font-size:28px;margin:0 0 4px}.cs-wrap h1 small{font-size:14px;color:var(--mute);font-style:italic;margin-left:8px}
 .cs-sub{color:var(--mute);margin:0 0 14px;font-size:14.5px;line-height:1.45;max-width:760px}
-.cs-top{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.cs-step{display:flex;gap:10px;align-items:flex-start;margin-bottom:10px}
+.cs-lb{flex:0 0 92px;font-family:Inter,sans-serif;font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--mute);padding-top:8px}
+.cs-step select{font:inherit;font-size:14px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:#fffaf0;color:var(--ink);color-scheme:light}
+.cs-seg{display:flex;flex-wrap:wrap;gap:0;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:#fff}
+.cs-seg button{font-family:Inter,sans-serif;font-size:12.5px;padding:7px 12px;border:0;border-right:1px solid var(--line);background:none;color:#5a4a35;cursor:pointer}
+.cs-seg button:last-child{border-right:0}.cs-seg button.on{background:#2a1f12;color:#f5e9cf}
+.cs-finfo{font-family:Inter,sans-serif;font-size:12px;color:var(--mute);margin:-2px 0 14px 102px;font-style:italic}
+@media(max-width:760px){.cs-step{flex-direction:column;gap:4px}.cs-lb{flex:none;padding-top:0}.cs-finfo{margin-left:0}.cs-seg{border:0;gap:6px;background:none;overflow:visible}.cs-seg button{padding:7px 12px;font-size:12.5px;border:1px solid var(--line);border-radius:16px;background:#fff}.cs-seg button:last-child{border-right:1px solid var(--line)}}
 .cs-top select{font:inherit;font-size:14px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:#fffaf0;color:var(--ink);color-scheme:light}
-.cs-foc{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.cs-foc{display:flex;gap:6px;flex-wrap:wrap}
 .cs-foc button{font-family:Inter,sans-serif;font-size:12.5px;padding:6px 12px;border-radius:16px;border:1px solid var(--line);background:#fff;color:#5a4a35;cursor:pointer}
 .cs-foc button.on{background:#2a1f12;border-color:#2a1f12;color:#f5e9cf}
 .cs-snap{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin-bottom:14px}
@@ -900,10 +907,12 @@ body.nk-lock{overflow:hidden}
 @media(max-width:760px){.cs-wrap h1 small{display:block;margin:2px 0 0}.cs-out{font-size:15.5px}.cs-ask{position:static;background:none;padding-top:8px}.cs-chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch}.cs-chips button{flex:0 0 auto}}
 </style>
 <div class="cs-wrap">
-  <h1>Consulta <small>o quadro completo de uma pessoa</small></h1>
-  <p class="cs-sub">Junta numa leitura só o mapa natal, o capítulo do Dasha, o Retorno Solar e os trânsitos do período, em seções fixas pra não virar mistura. Depois é só perguntar o que quiser sobre a pessoa.</p>
-  <div class="cs-top"><select id="csPf" aria-label="Perfil"></select><select id="csPer" aria-label="Período"></select></div>
-  <div class="cs-foc" id="csFoc"></div>
+  <h1>Consulta <small>o quadro completo de uma pessoa, país ou empresa</small></h1>
+  <p class="cs-sub">Escolha quem, quando e sobre o quê. O painel abaixo se monta na hora com o capítulo do Dasha, o Retorno Solar e as datas que mais pesam no período e no tema. A leitura junta tudo em seções fixas, pra não virar mistura.</p>
+  <div class="cs-step"><span class="cs-lb">Quem</span><select id="csPf" aria-label="Perfil"></select></div>
+  <div class="cs-step"><span class="cs-lb">Quando</span><div class="cs-seg" id="csPer" role="group" aria-label="Período"></div></div>
+  <div class="cs-step"><span class="cs-lb">Sobre o quê</span><div class="cs-foc" id="csFoc"></div></div>
+  <div class="cs-finfo" id="csFocInfo"></div>
   <div class="cs-snap" id="csSnap"></div>
   <div class="cs-act"><button type="button" class="go" id="csGo">✦ Gerar quadro geral</button><button type="button" id="csCopy">⧉ Copiar dossiê completo</button><button type="button" id="csDiary">📖 Diário</button></div>
   <div class="cs-note" id="csNote"></div>
@@ -14732,15 +14741,16 @@ function timeline(k,a,b){
   const days=[];for(let t=a;t<=b;t+=DAY){const d=transitFor(t);if(d)days.push([t,d])}
   if(!days.length){o.push('');o.push('Trânsitos: este período está fora da efeméride guardada no app (2015–2035).');return o.join('\n')}
   if(days[0][0]>a||days[days.length-1][0]<b)o.push(`(efeméride guardada cobre só 2015–2035: trânsitos de ${tlD(days[0][0])} a ${tlD(days[days.length-1][0])})`);
-  const SLOW=['Jupiter','Saturno','Rahu','Ketu','Urano','Netuno','Plutao'],ING=['Marte','Jupiter','Saturno','Rahu','Urano','Netuno','Plutao'],ev=[];
+  const SHORT=(b-a)<=100*DAY,SLOW=['Jupiter','Saturno','Rahu','Ketu','Urano','Netuno','Plutao'],ING=(SHORT?['Sol','Mercurio','Venus']:[]).concat(['Marte','Jupiter','Saturno','Rahu','Urano','Netuno','Plutao']),ev=[];
+  if(SHORT)o.push('(período curto: inclui também Sol, Mercúrio, Vênus e Marte sobre o natal, estações e lunações)');
   ING.forEach(p=>{for(let i=1;i<days.length;i++){const x=days[i-1][1][p],y=days[i][1][p],t=days[i][0];
     if(Math.floor(x.deg/30)!==Math.floor(y.deg/30))ev.push([t,`${TL_N[p]} entra em ${TL_S[Math.floor(y.deg/30)]}${y.rx&&p!=='Rahu'?' (retrógrado)':''}${hN(y.deg)}${p==='Rahu'?' (Ketu entra em '+TL_S[(Math.floor(y.deg/30)+6)%12]+hN((y.deg+180)%360)+')':''}`]);
     if(['Jupiter','Saturno','Rahu'].includes(p)&&Math.floor(x.deg/(40/3))!==Math.floor(y.deg/(40/3)))ev.push([t,`${TL_N[p]} entra no nakshatra ${TL_NK[Math.floor(y.deg/(40/3))]}`]);
-    if(p!=='Rahu'&&x.rx!==y.rx)ev.push([t,`${TL_N[p]} estaciona ${y.rx?'RETRÓGRADO':'DIRETO'} em ${tlDeg(y.deg)}`])}});
+    if(p!=='Rahu'&&p!=='Sol'&&x.rx!==y.rx)ev.push([t,`${TL_N[p]} estaciona ${y.rx?'RETRÓGRADO':'DIRETO'} em ${tlDeg(y.deg)}`])}});
   // eclipses: lua nova/cheia perto dos nodos
   for(let i=1;i<days.length;i++){const p0=((days[i-1][1].Lua.deg-days[i-1][1].Sol.deg)%360+360)%360,p1=((days[i][1].Lua.deg-days[i][1].Sol.deg)%360+360)%360,d=days[i][1];
     [[0,'SOLAR',15],[180,'LUNAR',11]].forEach(([ph,nm,lim])=>{const c0=((p0-ph)%360+360)%360,c1=((p1-ph)%360+360)%360;if(!(c0>300&&c1<60))return;
-      const L=ph?d.Lua.deg:d.Sol.deg,nd=Math.min(tlSep(d.Sol.deg,d.Rahu.deg),tlSep(d.Sol.deg,d.Ketu.deg));if(nd>lim)return;
+      const L=ph?d.Lua.deg:d.Sol.deg,nd=Math.min(tlSep(d.Sol.deg,d.Rahu.deg),tlSep(d.Sol.deg,d.Ketu.deg));if(nd>lim){if(SHORT)ev.push([days[i][0],`${ph?'LUA CHEIA':'LUA NOVA'} em ${tlDeg(L)} · ${TL_NK[Math.floor(L/(40/3))]}${hN(L)}`]);return}
       const hit=Object.keys(TL_N).filter(n=>N[n]!=null&&tlSep(L,typeof N[n]==='number'?N[n]:N[n].deg)<=3).map(n=>TL_N[n]);
       ev.push([days[i][0],`ECLIPSE ${nm} em ${tlDeg(L)} · ${TL_NK[Math.floor(L/(40/3))]}${hN(L)}${hit.length?' · em cima de '+hit.join(', ')+' natal':''}`])})}
   // aspectos exatos dos lentos ao natal
@@ -14755,6 +14765,9 @@ function timeline(k,a,b){
             if(d0!==0&&Math.sign(d0)!==Math.sign(d1)&&Math.abs(d1-d0)<20){const tt=Math.abs(d0)<Math.abs(d1)?days[i-1][0]:days[i][0];if(!seg.ex.includes(tt))seg.ex.push(tt)}})}}
         else close(i)}
       close(null)})}));
+  if(SHORT)['Sol','Mercurio','Venus','Marte'].forEach(p=>PTS.forEach(n=>{const nl=typeof N[n]==='number'?N[n]:N[n].deg;
+    [[0,'conjunção'],[180,'oposição'],[90,'quadratura']].forEach(([ang,nm])=>{for(let i=1;i<days.length;i++){(ang%180===0?[ang]:[ang,360-ang]).forEach(T=>{const f=x=>((((x-nl)%360+360)%360)-T+540)%360-180,d0=f(days[i-1][1][p].deg),d1=f(days[i][1][p].deg);
+      if(d0!==0&&Math.sign(d0)!==Math.sign(d1)&&Math.abs(d1-d0)<20){const tt=Math.abs(d0)<Math.abs(d1)?days[i-1][0]:days[i][0];ev.push([tt,`${TL_N[p]} ${nm} ${TL_N[n]} natal · exato em ${tlD(tt)} (trânsito rápido)`])}})}})}));
   // retornos solares no período
   if(typeof srRows==='function')srRows(k).filter(r=>r[1]*DAY>=a&&r[1]*DAY<=b).forEach(r=>{const S=srSummary(k,r[0]);if(S)ev.push([S.I.t,`RETORNO SOLAR ${S.I.year} (${S.I.when}, ${S.I.loc}): `+S.lines.slice(0,5).join(' | ')])});
   ev.sort((x,y)=>x[0]-y[0]);timeline.ev=ev;o.push('');o.push('── EVENTOS EM ORDEM (trânsitos sobre o natal, ingressos, estações, eclipses, retorno solar) ──');
@@ -14764,37 +14777,65 @@ function timeline(k,a,b){
 window.__timeline=timeline;
 </script>
 <script>
-// ═══ CONSULTA: quadro completo (natal + dasha + retorno + trânsitos) em seções fixas, com perguntas ═══
+// ═══ CONSULTA: pessoa/entidade × período × tema → painel calculado (funciona em qualquer lugar) + leitura do Claude (na prévia) ═══
 (function(){
 const $=id=>document.getElementById(id);if(!$('v-consulta'))return;
 const DAY=864e5,esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const FOCOS=['Geral','Amor e vínculos','Trabalho e dinheiro','Corpo e vitalidade','Família e casa','Propósito e espiritualidade'];
-let foco='Geral',AI=null,DB=null,msgs=[],busy=false,ctl=null,sentW=new Set(),meta=null;
-const K=()=>$('pfsel').value,P=()=>NATAL_PROFILES[K()];
+const PAISES=['alemanha','brasil','china','eua','ue','russia','india'],EMPRESAS=['daimlertruck','daimlerbenz','mbgroup','tesla_co','spacex','apple','nvidia','volvo','scania','byd'];
+const K=()=>$('pfsel').value,P=()=>NATAL_PROFILES[K()],kind=()=>PAISES.includes(K())?'pais':EMPRESAS.includes(K())?'empresa':'pessoa';
 const fd=ms=>new Date(ms).toLocaleDateString('pt-BR',{timeZone:'UTC'});
-const ENT=['alemanha','brasil','china','eua','ue','russia','india','daimlertruck','daimlerbenz','mbgroup','tesla_co','spacex','apple','nvidia','volvo','scania','byd'],coll=()=>ENT.includes(K());
-// período
-function periods(){const d=new Date(),y=d.getUTCFullYear(),t0=Date.UTC(y,d.getUTCMonth(),d.getUTCDate(),12);
-  return[['12m','próximos 12 meses',t0-15*DAY,Date.UTC(y+1,d.getUTCMonth(),d.getUTCDate(),12)],[String(y),'ano de '+y,Date.UTC(y,0,1,12),Date.UTC(y,11,31,12)],[String(y+1),'ano de '+(y+1),Date.UTC(y+1,0,1,12),Date.UTC(y+1,11,31,12)],[String(y+2),'ano de '+(y+2),Date.UTC(y+2,0,1,12),Date.UTC(y+2,11,31,12)],['3a','próximos 3 anos',t0-15*DAY,Date.UTC(y+3,d.getUTCMonth(),d.getUTCDate(),12)]]}
-const per=()=>periods().find(p=>p[0]===$('csPer').value)||periods()[0];
+// temas: casas + significadores (karakas) olhados em cada um
+const TEMAS={
+ pessoa:[['Geral','o quadro todo',[],[]],['Amor e vínculos','casas 5, 7 e 8 · Vênus e Lua',[5,7,8],['Venus','Lua']],['Trabalho e dinheiro','casas 2, 6, 10 e 11 · Saturno, Sol, Mercúrio e Júpiter',[2,6,10,11],['Saturno','Sol','Mercurio','Jupiter']],
+  ['Corpo e vitalidade','casas 1, 6 e 8 · Sol, Marte e Lua',[1,6,8],['Sol','Marte','Lua']],['Família e casa','casas 4, 2, 5 e 9 · Lua e Júpiter',[4,2,5,9],['Lua','Jupiter']],
+  ['Mente e estudos','casas 3, 4, 5 e 9 · Mercúrio e Júpiter',[3,4,5,9],['Mercurio','Jupiter']],['Propósito e espiritualidade','casas 9, 12, 5 e 8 · Júpiter, Ketu e Saturno',[9,12,5,8],['Jupiter','Ketu','Saturno']]],
+ pais:[['Geral','o quadro todo',[],[]],['Economia e mercados','casas 2, 8 e 11 · Júpiter, Vênus e Saturno',[2,8,11],['Jupiter','Venus','Saturno']],['Governo e poder','casas 1 e 10 · Sol e Saturno',[1,10],['Sol','Saturno']],
+  ['Relações externas e conflitos','casas 7, 6 e 12 · Marte e Rahu',[7,6,12],['Marte','Rahu']],['Povo e sociedade','casas 4, 1 e 11 · Lua e Saturno',[4,1,11],['Lua','Saturno']],['Crises e riscos','casas 8, 12 e 6 · Saturno, Rahu, Ketu, Marte e Plutão',[8,12,6],['Saturno','Rahu','Ketu','Marte','Plutao']]],
+ empresa:[['Geral','o quadro todo',[],[]],['Finanças e ações','casas 2, 8 e 11 · Júpiter e Vênus',[2,8,11],['Jupiter','Venus']],['Liderança e gestão','casas 1 e 10 · Sol e Saturno',[1,10],['Sol','Saturno']],
+  ['Produtos e inovação','casas 3, 5 e 11 · Mercúrio, Urano e Rahu',[3,5,11],['Mercurio','Urano','Rahu']],['Mercado e concorrência','casas 7, 6 e 11 · Marte e Mercúrio',[7,6,11],['Marte','Mercurio']],['Crises e reputação','casas 8, 12 e 10 · Saturno, Rahu e Ketu',[8,12,10],['Saturno','Rahu','Ketu']]]};
+const PERG={pessoa:['O que pede mais atenção nesse período?','Qual a melhor janela pra decisões importantes?','O que essa fase quer ensinar?','Onde está a maior oportunidade?'],
+ pais:['Quais os maiores riscos no período?','Quais as janelas favoráveis?','O que muda na virada do próximo Dasha?','Como fica a relação com outros países?'],
+ empresa:['Quais os maiores riscos no período?','Quais as janelas favoráveis pra lançamentos e decisões?','O que muda na virada do próximo Dasha?','Como fica a posição frente à concorrência?']};
+let temaI=0,perK='3m',AI=null,DB=null,msgs=[],busy=false,ctl=null,sentW=new Set(),meta=null;
+const tema=()=>(TEMAS[kind()][temaI]||TEMAS[kind()][0]);
+// períodos curtos e longos
+function periods(){const d=new Date(),y=d.getUTCFullYear(),m=d.getUTCMonth(),t0=Date.UTC(y,m,d.getUTCDate(),12),NM=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+  return[['mes','Este mês',NM[m],Date.UTC(y,m,1,12),Date.UTC(y,m+1,0,12)],['prox','Próximo mês',NM[(m+1)%12],Date.UTC(y,m+1,1,12),Date.UTC(y,m+2,0,12)],
+   ['3m','3 meses','de hoje a '+fd(Date.UTC(y,m+3,d.getUTCDate(),12)),t0,Date.UTC(y,m+3,d.getUTCDate(),12)],['ano','Este ano',String(y),Date.UTC(y,0,1,12),Date.UTC(y,11,31,12)],
+   ['pano','Próximo ano',String(y+1),Date.UTC(y+1,0,1,12),Date.UTC(y+1,11,31,12)],['3a','3 anos','de hoje a '+fd(Date.UTC(y+3,m,d.getUTCDate(),12)),t0,Date.UTC(y+3,m,d.getUTCDate(),12)]]}
+const per=()=>periods().find(p=>p[0]===perK)||periods()[2];
+const gran=()=>{const [,,,a,b]=per(),dd=(b-a)/DAY;return dd<=45?'semana a semana':dd<=120?'mês a mês':dd<=400?'trimestre a trimestre':'semestre a semestre'};
+// relevância de um evento para o tema
+function natHouse(l){const A=P().data.ASC;return A==null?null:((Math.floor(l/30)-Math.floor(A/30)+12)%12)+1}
+function themeKeys(){const [,,H,KA]=tema();if(!H.length)return null;const D=P().data,A=D.ASC,LK=['Marte','Venus','Mercurio','Lua','Sol','Mercurio','Venus','Marte','Jupiter','Saturno','Saturno','Jupiter'],pts=new Set(KA);
+  if(A!=null)H.forEach(h=>{pts.add(LK[(Math.floor(A/30)+h-1)%12]);Object.keys(TL_N).forEach(n=>{const v=D[n];if(v&&typeof v==='object'&&natHouse(v.deg)===h)pts.add(n)})});
+  return{H,names:[...pts].map(n=>TL_N[n])}}
+function relevant(x,TK){if(!TK)return true;const hs=[...x.matchAll(/casa (\d+) natal/g)].map(m=>+m[1]);if(hs.some(h=>TK.H.includes(h)))return true;
+  return TK.names.some(n=>new RegExp('(^| )'+n+' natal').test(x))}
 // retorno solar ativo numa data
 function srAt(k,t){if(typeof srRows!=='function')return null;let y=null;srRows(k).forEach(r=>{if(r[1]*DAY<=t)y=r[0]});return y!=null?srSummary(k,y):null}
-// dossiê: tudo que a leitura recebe
-function dossie(){const k=K(),[,lbl,a,b]=per();let nat='';try{nat=window.__natalText()}catch(e){}
-  const sr=srAt(k,Math.max(a,Date.now()-0)),sa=sr?`=== RETORNO SOLAR EM VIGOR (${sr.I.year}: de ${sr.I.when} até o próximo aniversário · mapa em ${sr.I.loc}) ===\n`+sr.lines.join('\n'):'Retorno solar: sem dado para este perfil.';
-  return `=== CONSULTA KOSMOS · ${P().label.toUpperCase()} · período: ${lbl} (${fd(a)} → ${fd(b)}) ===\nData de hoje: ${fd(Date.now())}\n\n${nat}\n\n${sa}\n\n${timeline(k,a,b)}`}
-// painel do momento (calculado, sem IA)
-function snap(){const k=K(),p=P(),D=p.data,S=TL_S,now=Date.now(),C=window.__dashaCalc,box=[];
-  const nk=l=>TL_NK[Math.floor(l/(40/3))];
+// dossiê completo
+function dossie(){const k=K(),[,lbl,sub,a,b]=per(),[tn,td]=tema();let nat='';try{nat=window.__natalText()}catch(e){}
+  const sr=srAt(k,Math.max(a,Date.now())),sa=sr?`=== RETORNO SOLAR EM VIGOR (${sr.I.year}: de ${sr.I.when} até o próximo aniversário · mapa em ${sr.I.loc}) ===\n`+sr.lines.join('\n'):'Retorno solar: sem dado para este perfil.';
+  return `=== CONSULTA KOSMOS · ${P().label.toUpperCase()} · período: ${lbl} (${fd(a)} → ${fd(b)}) · tema: ${tn}${tn==='Geral'?'':' ('+td+')'} ===\nData de hoje: ${fd(Date.now())}\n\n${nat}\n\n${sa}\n\n${timeline(k,a,b)}`}
+// painel calculado: muda com pessoa, período e tema
+function snap(){const k=K(),p=P(),D=p.data,S=TL_S,now=Date.now(),C=window.__dashaCalc,box=[],[,lbl,sub,a,b]=per(),nk=l=>TL_NK[Math.floor(l/(40/3))],TK=themeKeys();
   box.push(`<div class="cs-box"><h4>Essência · natal</h4><p><b>Ascendente</b> ${D.ASC!=null?S[Math.floor(D.ASC/30)]+' · '+nk(D.ASC):'—'}</p><p><b>Lua</b> ${S[Math.floor(D.Lua.deg/30)]} · ${nk(D.Lua.deg)}</p><p><b>Sol</b> ${S[Math.floor(D.Sol.deg/30)]} · ${nk(D.Sol.deg)}</p><p class="d">${esc(p.birth)}</p></div>`);
-  if(C){const M=C.mahas(k),f=(a,t)=>a.find(x=>t>=x.s&&t<x.e),md=f(M.list,now);if(md){const ad=f(C.subs(md.l,md.s,md.e-md.s),now),pd=ad&&f(C.subs(ad.l,ad.s,ad.e-ad.s),now);
-    box.push(`<div class="cs-box"><h4>O capítulo · Dasha</h4><p><b>${C.PT[md.l]}</b> <span class="d">até ${fd(md.e)}</span></p>${ad?`<p>› ${C.PT[ad.l]} <span class="d">até ${fd(ad.e)}</span></p>`:''}${pd?`<p>› › ${C.PT[pd.l]} <span class="d">até ${fd(pd.e)}</span></p>`:''}${C.noTime(p)?'<p class="d">⚠ hora desconhecida: datas podem deslocar</p>':''}</div>`)}}
-  const sr=srAt(k,now);if(sr){const L=sr.lines,g=i=>esc((L[i]||'').replace(/^[^:]+:\s*/,''));
+  if(C){const M=C.mahas(k),f=(arr,t)=>arr.find(x=>t>=x.s&&t<x.e),t=Math.max(a,now),md=f(M.list,t);if(md){const ad=f(C.subs(md.l,md.s,md.e-md.s),t),pd=ad&&f(C.subs(ad.l,ad.s,ad.e-ad.s),t);
+    const turns=[];C.subs(md.l,md.s,md.e-md.s).forEach(x=>{if(x.s>t&&x.s<=b)turns.push(`${fd(x.s)} → ${C.PT[md.l]} › ${C.PT[x.l]}`)});M.list.forEach(x=>{if(x.s>t&&x.s<=b)turns.push(`${fd(x.s)} → Mahadasha ${C.PT[x.l]}`)});
+    box.push(`<div class="cs-box"><h4>O capítulo · Dasha</h4><p><b>${C.PT[md.l]}</b> <span class="d">até ${fd(md.e)}</span></p>${ad?`<p>› ${C.PT[ad.l]} <span class="d">até ${fd(ad.e)}</span></p>`:''}${pd?`<p>› › ${C.PT[pd.l]} <span class="d">até ${fd(pd.e)}</span></p>`:''}${turns.length?`<p class="d">viradas no período: ${turns.slice(0,3).map(esc).join(' · ')}</p>`:''}${C.noTime(p)?'<p class="d">⚠ hora desconhecida: datas podem deslocar</p>':''}</div>`)}}
+  const sr=srAt(k,Math.max(a,now));if(sr){const L=sr.lines,g=i=>esc((L[i]||'').replace(/^[^:]+:\s*/,''));
     box.push(`<div class="cs-box"><h4>O ano · Retorno Solar ${sr.I.year}</h4><p><b>Asc. do ano</b> ${g(0)}</p><p><b>Sol do ano</b> ${g(2)}</p>${L[4]&&/^Muntha/.test(L[4])?`<p><b>Muntha</b> ${esc(L[4].replace(/^[^:]+:\s*/,''))}</p>`:''}<p class="d">desde ${esc(sr.I.when)} · ${esc(sr.I.loc)}</p></div>`)}
-  try{const [,,a,b]=per();timeline(k,Math.max(a,now-DAY),b);const W=/(Saturno|Júpiter|Rahu|Ketu|Urano|Netuno|Plutão) (conjunção|oposição|quadratura) (Sol|Lua|Ascendente|Meio do Céu|Saturno|Júpiter|Rahu|Ketu) natal|ECLIPSE|estaciona/;
-    const all=(timeline.ev||[]).filter(([t,x])=>W.test(x)&&!/^Marte/.test(x)),ev=all.filter(([t,x])=>!(/Ketu natal/.test(x)&&all.some(([,y])=>y===x.replace('Ketu natal','Rahu natal')))).slice(0,7);
-    if(ev.length)box.push(`<div class="cs-box" style="grid-column:1/-1"><h4>No período · o que pesa mais</h4>${ev.map(([t,x])=>`<div class="cs-ev"><b>${/já em curso/.test(x)?'em curso':fd(t)}</b> · ${esc(x.split(' · exato em ')[0].replace(/: (de|já em curso)/,' · $1'))}${/exato em/.test(x)?' · <b>exato '+esc(x.split(' · exato em ')[1])+'</b>':''}</div>`).join('')}</div>`)}catch(e){}
-  $('csSnap').innerHTML=box.join('')}
+  try{timeline(k,a,b);const short=(b-a)<=100*DAY,W=/(Saturno|Júpiter|Rahu|Ketu|Urano|Netuno|Plutão) (conjunção|oposição|quadratura) |ECLIPSE|estaciona|RETORNO SOLAR/,WF=/trânsito rápido|LUA (NOVA|CHEIA)|entra em/;
+    let all=(timeline.ev||[]).filter(([t,x])=>(W.test(x)||(short&&WF.test(x)))&&relevant(x,TK));
+    all=all.filter(([t,x])=>!(/Ketu natal/.test(x)&&all.some(([,y])=>y===x.replace('Ketu natal','Rahu natal'))));
+    const N=short?12:9,wt=x=>/ECLIPSE/.test(x)?(/em cima de/.test(x)?6:3.5):/RETORNO SOLAR/.test(x)?5:/^(Saturno|Júpiter|Rahu|Ketu) (conjunção|oposição|quadratura) (Sol|Lua|Ascendente|Meio do Céu) natal/.test(x)?6:/^(Saturno|Júpiter|Rahu|Ketu) (conjunção|oposição|quadratura)/.test(x)?5:/^(Urano|Netuno|Plutão) (conjunção|oposição)/.test(x)?4:/^(Júpiter|Saturno) estaciona/.test(x)?4:/estaciona/.test(x)?3:/LUA (NOVA|CHEIA)/.test(x)?2.5:/trânsito rápido/.test(x)&&/(Sol|Lua|Ascendente|Meio do Céu) natal/.test(x)?2:/^(Urano|Netuno|Plutão)/.test(x)?2:1,
+      ev=all.map((e,i)=>[e,wt(e[1]),i]).sort((x,y)=>y[1]-x[1]||x[2]-y[2]).slice(0,N).sort((x,y)=>x[2]-y[2]).map(x=>x[0]);
+    const head=`No período · ${esc(lbl.toLowerCase())}${tema()[0]==='Geral'?'':' · '+esc(tema()[0].toLowerCase())}`;
+    box.push(`<div class="cs-box" style="grid-column:1/-1"><h4>${head}</h4>${ev.length?ev.map(([t,x])=>`<div class="cs-ev"><b>${/já em curso/.test(x)?'em curso':fd(t)}</b> · ${esc((/^RETORNO SOLAR/.test(x)?x.split(' | ').slice(0,2).join(' | '):x).split(' · exato em ')[0].replace(/: (de|já em curso)/,' · $1'))}${/exato em/.test(x)&&!/trânsito rápido/.test(x)?' · <b>exato '+esc(x.split(' · exato em ')[1])+'</b>':''}</div>`).join('')+(all.length>N?`<p class="d">+${all.length-N} eventos no dossiê completo</p>`:''):'<p class="d">Nenhum trânsito forte sobre este tema no período. Tom de fundo: o Dasha e o Retorno acima.</p>'}</div>`)}catch(e){}
+  $('csSnap').innerHTML=box.join('');
+  const [tn,td]=tema();$('csFocInfo').textContent=tn==='Geral'?'Tema: o quadro todo.':`Olhando: ${td}.`;
+  $('csGo').textContent=`✦ Gerar leitura · ${tn} · ${lbl.toLowerCase()}`}
 // render em seções
 function sections(txt){const parts=txt.split(/\n(?=##\s)/);let html='';
   parts.forEach((b,i)=>{b=b.trim();if(!b)return;const m=/^##\s*(.+)/.exec(b);const title=m?m[1].trim():'';const body=m?b.slice(m[0].length).trim():b;
@@ -14806,66 +14847,91 @@ function sections(txt){const parts=txt.split(/\n(?=##\s)/);let html='';
     if(q)html+=`<div class="cs-q">${fmt(q.replace(/^[*_]|[*_]$/g,''))}</div>`});
   return html}
 function show(){$('csOut').innerHTML=msgs.map((m,i)=>m.role==='user'?(i?`<div class="cs-u">${esc(m.shown)}</div>`:''):(i===1?sections(m.content):`<div class="cs-a">${sections(m.content).replace(/<details class="cs-sec" open>/g,'<details class="cs-sec" open style="border:0;margin:4px 0">')}</div>`)).join('')}
-const SYS=()=>`Você é o intérprete do KOSMOS, app de astrologia védica (Jyotish), sideral Lahiri, casas Whole Sign. Português brasileiro.
-Tarefa: uma CONSULTA COMPLETA de ${P().label}${coll()?' (se for país, empresa ou instituição, leia como entidade coletiva, não como pessoa)':''}, ampla mas organizada. Foco pedido: ${foco}${foco==='Geral'?'':' — cada seção lê pelo prisma desse foco, sem abandonar o quadro'}.
-Profundidade psicológica e arquetípica de verdade (Elman Bacher, mitologia dos nakshatras), nada genérico: cada afirmação nasce dos dados. Nunca fatalista: aponte o caminho sem negar a sombra. Acolha quem está reativo e quem está despertando, sem rotular.
-Datas: use SÓ as datas da LINHA DO TEMPO e dos blocos de dados. Elas são calculadas com efeméride real e são EXATAS: nunca diga que são estimativas, nunca invente posições. Cite datas concretas.
-Estrutura OBRIGATÓRIA (exatamente estes títulos com ##, nesta ordem; cada conteúdo só na sua seção, sem repetir entre seções):
-## Essência · quem é
+function SYS(){const [tn,td]=tema(),[,lbl,sub,a,b]=per(),kd=kind(),G=gran(),who=kd==='pessoa'?P().label:P().label+(kd==='pais'?' (país: leia como entidade coletiva — governo, economia, povo, relações externas; nunca como pessoa)':' (empresa: leia como entidade — liderança, finanças, produtos, mercado, reputação; nunca como pessoa)');
+  const foc=tn==='Geral'?'':`\nTEMA: ${tn} — olhe sobretudo ${td}. Cada seção lê pelo prisma desse tema, sem perder o quadro.`;
+  const sec=tn==='Geral'?
+`## Essência · ${kd==='pessoa'?'quem é':'a natureza'}
 O padrão central do mapa natal: Ascendente, Lua, Sol, nakshatras, o planeta mais forte, a tensão principal. 2 a 3 parágrafos.
 ## O capítulo · Dasha
-A Mahadasha e a Antardasha em vigor: o que pedem, como o regente está no natal, e as viradas de subperíodo dentro do período com as datas.
+A Mahadasha e a Antardasha em vigor e o que pedem; as viradas de subperíodo dentro do período, com as datas.
 ## O ano · Retorno Solar
-O tema do ano de vida: Ascendente do ano e a casa natal onde cai, Sol do ano, Muntha, toques no natal.
+O tema do ano: Ascendente do ano e a casa natal onde cai, Sol do ano, Muntha, toques no natal.
 ## O céu · trânsitos do período
-Os 4 a 7 trânsitos mais importantes, em ordem cronológica, cada um com as datas (entra, exato, sai) e o que mexe.
+Os trânsitos mais importantes, em ordem cronológica, com as datas (entra, exato, sai) e o que mexem.
 ## Convergências
-Onde Dasha, Retorno e trânsitos apontam para o MESMO tema. É aqui que mora a força do período: diga claramente o que tem várias camadas concordando (tema forte) e o que é só tom de fundo.
+Onde Dasha, Retorno e trânsitos apontam para o MESMO tema: o que tem várias camadas concordando (forte) e o que é só tom de fundo.
 ## Mapa do período
-Bloco a bloco em ordem (meses ou trimestres, conforme o período), uma linha curta por bloco começando pelas datas.
+${G}, uma linha curta por bloco começando pelas datas.
 ## Sombra · Integração · Luz
-Três parágrafos curtos, começando com 🌑, ◑ e ☀️.
+Três parágrafos curtos, começando com 🌑, ◑ e ☀️.`:
+`## ${tn} no mapa natal
+Como esse tema está desenhado no natal: as casas, seus regentes, os planetas nelas e os significadores. 2 parágrafos.
+## O capítulo · Dasha
+O que o Dasha em vigor ativa nesse tema (o regente do período mexe nessas casas?), e as viradas no período, com datas.
+## O céu · datas-chave do período
+Os trânsitos que tocam esse tema, em ordem, com as datas exatas e o que cada um mexe.
+## Convergências
+Onde Dasha, Retorno e trânsitos concordam sobre esse tema (forte) e o que é só tom de fundo.
+## Mapa do período
+${G}, uma linha curta por bloco começando pelas datas, só sobre esse tema.
+## Sombra · Integração · Luz
+Três parágrafos curtos, começando com 🌑, ◑ e ☀️, sobre esse tema.`;
+  return `Você é o intérprete do KOSMOS, app de astrologia védica (Jyotish), sideral Lahiri, casas Whole Sign. Português brasileiro.
+Tarefa: uma CONSULTA de ${who}, para o período ${lbl.toLowerCase()} (${fd(a)} a ${fd(b)}).${foc}
+${(b-a)<=100*DAY?'Período curto: dê peso aos trânsitos rápidos, lunações e ao pratyantar dasha em vigor; os lentos são o pano de fundo.':'Período longo: dê peso aos lentos (Saturno, Júpiter, Rahu/Ketu), às viradas de Dasha e ao Retorno Solar; trânsitos rápidos não importam aqui.'}
+Profundidade psicológica e arquetípica de verdade (Elman Bacher, mitologia dos nakshatras), nada genérico: cada afirmação nasce dos dados. Nunca fatalista: aponte o caminho sem negar a sombra.
+Datas: use SÓ as datas da LINHA DO TEMPO e dos blocos de dados. Elas são calculadas com efeméride real e são EXATAS: nunca diga que são estimativas, nunca invente posições. Cite datas concretas.
+Estrutura OBRIGATÓRIA (exatamente estes títulos com ##, nesta ordem; cada conteúdo só na sua seção):
+${sec}
 Depois, sozinha na última linha, uma única pergunta ou imagem que fique.
-Sem preâmbulo, sem repetir os dados de volta, sem avisos sobre astrologia.`;
-async function run(tier){busy=true;$('csGo').disabled=$('csSend').disabled=true;const w=document.createElement('div');w.className='cs-wait';w.textContent='✦ lendo o quadro completo…';$('csOut').appendChild(w);ctl=new AbortController();
+Sem preâmbulo, sem repetir os dados de volta, sem avisos sobre astrologia.`}
+async function run(tier){busy=true;$('csGo').disabled=$('csSend').disabled=true;const w=document.createElement('div');w.className='cs-wait';w.textContent='✦ lendo…';$('csOut').appendChild(w);ctl=new AbortController();
   const base=msgs.slice();msgs.push({role:'assistant',content:''});
   try{const r=await AI(base.map(m=>({role:m.role,content:m.content})),{modelTier:tier,cache:false,signal:ctl.signal,onText:({text})=>{msgs[msgs.length-1].content=text;show()}});
-    msgs[msgs.length-1].content=r.text||msgs[msgs.length-1].content;show();$('csAsk').hidden=false}
-  catch(e){msgs.pop();show();const n=document.createElement('div');n.className='cs-wait';n.textContent=e&&e.code==='rate_limited'?'Muitas leituras seguidas. Espere um pouco e tente de novo.':e&&e.code==='not_granted'?'Leitura não autorizada nesta visualização.':'Não consegui ler agora. Tente de novo.';$('csOut').appendChild(n);if(msgs.length)$('csAsk').hidden=false}
+    msgs[msgs.length-1].content=r.text||msgs[msgs.length-1].content;show()}
+  catch(e){msgs.pop();show();const n=document.createElement('div');n.className='cs-wait';n.textContent=e&&e.code==='rate_limited'?'Muitas leituras seguidas. Espere um pouco e tente de novo.':e&&e.code==='not_granted'?'Leitura não autorizada nesta visualização.':'Não consegui ler agora. Tente de novo.';$('csOut').appendChild(n)}
   busy=false;$('csGo').disabled=$('csSend').disabled=false}
-function start(){if(busy||!AI)return;if(ctl)ctl.abort();const [,lbl,a,b]=per();sentW=new Set([K()+'|'+a+'|'+b]);
-  meta={prof:K(),label:P().label,mode:'consulta',topic:`Consulta · ${foco} · ${lbl}`,when:new Date().toLocaleDateString('pt-BR')};
-  msgs=[{role:'user',content:SYS()+'\n\n=== DADOS (fonte de verdade) ===\n'+dossie()+'\n\nFaça a consulta completa.'}];$('csMsg').textContent='';$('csSave').disabled=false;$('csSave').textContent='⭐ Guardar no diário';run('complex');setTimeout(()=>$('csOut').scrollIntoView({behavior:'smooth',block:'start'}),50)}
-function ask(q){q=(q||'').trim();if(!q||busy||!msgs.length)return;$('csQ').value='';let extra='';
+function start(){if(busy||!AI)return;if(ctl)ctl.abort();const [,lbl,sub,a,b]=per();sentW=new Set([K()+'|'+a+'|'+b]);
+  meta={prof:K(),label:P().label,mode:'consulta',topic:`Consulta · ${tema()[0]} · ${lbl}`,when:new Date().toLocaleDateString('pt-BR')};
+  msgs=[{role:'user',content:SYS()+'\n\n=== DADOS (fonte de verdade) ===\n'+dossie()+'\n\nFaça a consulta.'}];$('csMsg').textContent='';$('csSave').disabled=false;$('csSave').textContent='⭐ Guardar no diário';
+  run('complex');setTimeout(()=>$('csOut').scrollIntoView({behavior:'smooth',block:'start'}),50)}
+function ask(q){q=(q||'').trim();if(!q||busy||!AI)return;
+  if(!msgs.length){ // pergunta direta, sem leitura antes: monta o contexto e responde só a pergunta
+    const [,lbl,sub,a,b]=per();sentW=new Set([K()+'|'+a+'|'+b]);meta={prof:K(),label:P().label,mode:'consulta',topic:`Pergunta · ${q.slice(0,60)}`,when:new Date().toLocaleDateString('pt-BR')};
+    $('csQ').value='';msgs=[{role:'user',shown:q,content:`Você é o intérprete do KOSMOS (astrologia védica, sideral Lahiri, casas Whole Sign), em português brasileiro. Responda à pergunta abaixo sobre ${P().label}${kind()==='pessoa'?'':' (entidade coletiva, não pessoa)'}, para o período ${lbl.toLowerCase()} (${fd(a)} a ${fd(b)})${tema()[0]==='Geral'?'':', olhando sobretudo '+tema()[1]}. Use SÓ as datas e posições dos dados (são exatas, nunca diga que são estimativas). Profundo e concreto, nunca fatalista; amarre cada ponto a datas. Organize com ## se tiver mais de uma parte. Termine com uma pergunta ou imagem que fique.\n\n=== DADOS ===\n${dossie()}\n\nPERGUNTA: ${q}`}];
+    $('csSave').disabled=false;$('csSave').textContent='⭐ Guardar no diário';$('csMsg').textContent='';show();run('default');return}
+  $('csQ').value='';let extra='';
   try{const [a,b]=tlWindow(q),key=K()+'|'+a+'|'+b;if(/\b20[0-4]\d\b/.test(q)&&!sentW.has(key)){sentW.add(key);extra='\n\n'+timeline(K(),a,b)}}catch(e){}
-  msgs.push({role:'user',shown:q,content:q+extra+'\n\n(Responda sobre esta mesma pessoa, no mesmo tom e profundidade, ancorado nos dados e nas datas exatas. Organize com ## só se a resposta tiver mais de uma parte. Sem repetir a consulta.)'});show();run('default')}
+  msgs.push({role:'user',shown:q,content:q+extra+'\n\n(Responda sobre este mesmo perfil, no mesmo tom e profundidade, ancorado nos dados e nas datas exatas. Organize com ## só se a resposta tiver mais de uma parte. Sem repetir a consulta.)'});show();run('default')}
 // montagem
 function fill(){const src=$('pfsel'),dst=$('csPf');dst.innerHTML=src.innerHTML;dst.value=src.value;
-  const ps=$('csPer'),v=ps.value;ps.innerHTML=periods().map(p=>`<option value="${p[0]}">${p[1]}</option>`).join('');if(v)ps.value=v;
-  $('csFoc').innerHTML=FOCOS.map(f=>`<button type="button" class="${f===foco?'on':''}">${f}</button>`).join('');
-  $('csChips').innerHTML=['O que pede mais atenção agora?','Qual a melhor janela pra decisões importantes?','Como fica a vida afetiva nesse período?','E o trabalho e o dinheiro?','O que essa fase quer ensinar?'].map(c=>`<button type="button">${c}</button>`).join('');snap()}
+  $('csPer').innerHTML=periods().map(p=>`<button type="button" data-k="${p[0]}" class="${p[0]===perK?'on':''}" title="${esc(p[2])}">${p[1]}</button>`).join('');
+  const T=TEMAS[kind()];if(temaI>=T.length)temaI=0;
+  $('csFoc').innerHTML=T.map((t,i)=>`<button type="button" data-i="${i}" class="${i===temaI?'on':''}">${t[0]}</button>`).join('');
+  $('csChips').innerHTML=PERG[kind()].map(c=>`<button type="button">${c}</button>`).join('');snap()}
 $('csPf').onchange=()=>{const s=$('pfsel');s.value=$('csPf').value;s.dispatchEvent(new Event('change'))};
-$('csPer').onchange=snap;
-$('csFoc').onclick=e=>{const b=e.target.closest('button');if(!b)return;foco=b.textContent;[...$('csFoc').children].forEach(x=>x.classList.toggle('on',x===b))};
+$('csPer').onclick=e=>{const b=e.target.closest('button');if(!b)return;perK=b.dataset.k;[...$('csPer').children].forEach(x=>x.classList.toggle('on',x===b));snap()};
+$('csFoc').onclick=e=>{const b=e.target.closest('button');if(!b)return;temaI=+b.dataset.i;[...$('csFoc').children].forEach(x=>x.classList.toggle('on',x===b));snap()};
 $('csChips').onclick=e=>{const b=e.target.closest('button');if(b)ask(b.textContent)};
 $('csSend').onclick=()=>ask($('csQ').value);
 $('csQ').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();ask($('csQ').value)}});
 $('csGo').onclick=start;
-$('csNew').onclick=()=>{if(ctl)ctl.abort();msgs=[];$('csOut').innerHTML='';$('csAsk').hidden=true;$('csMsg').textContent=''};
-$('csCopy').onclick=async()=>{const t=dossie();let ok=false;try{await navigator.clipboard.writeText(t);ok=(await navigator.clipboard.readText().catch(()=>t))===t}catch(e){}
-  if(ok){$('csNote').textContent='⧉ Dossiê copiado: cole em qualquer IA.';setTimeout(()=>$('csNote').textContent=AI?'':$('csNote').dataset.base,3000)}else{$('csSheetT').value=t;$('csSheet').style.display='flex';$('csSheetT').select()}};
+$('csNew').onclick=()=>{if(ctl)ctl.abort();msgs=[];$('csOut').innerHTML='';$('csMsg').textContent=''};
+$('csCopy').onclick=async()=>{const [tn]=tema(),t=SYS()+'\n\n=== DADOS (fonte de verdade) ===\n'+dossie()+'\n\nFaça a consulta.';let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){}
+  if(ok){$('csNote').textContent='⧉ Copiado: cole em qualquer IA (já vai com as instruções de leitura).';setTimeout(()=>$('csNote').textContent=AI?'':$('csNote').dataset.base,3500)}else{$('csSheetT').value=t;$('csSheet').style.display='flex';$('csSheetT').select()}};
 $('csSheetX').onclick=()=>$('csSheet').style.display='none';
 $('csDiary').onclick=()=>{if(window.__aiDiary)window.__aiDiary()};
 $('csSave').onclick=async()=>{if(!DB){$('csMsg').textContent='O diário não está disponível nesta visualização.';return}const b=$('csSave');b.disabled=true;$('csMsg').textContent='guardando…';
-  try{await DB.collection('leituras').add({...meta,createdAt:Date.now(),msgs:msgs.map(m=>({role:m.role,content:m.role==='user'?(m.shown||'(consulta completa)'):m.content}))});$('csMsg').textContent='⭐ Guardado no diário.';b.textContent='⭐ Guardado'}
+  try{await DB.collection('leituras').add({...meta,createdAt:Date.now(),msgs:msgs.map(m=>({role:m.role,content:m.role==='user'?(m.shown||'(consulta)'):m.content}))});$('csMsg').textContent='⭐ Guardado no diário.';b.textContent='⭐ Guardado'}
   catch(e){b.disabled=false;$('csMsg').textContent=e&&e.code==='quota_exceeded'?'O diário está cheio: apague leituras antigas.':'Não consegui guardar. Tente de novo.'}};
-(window.__pfHooks=window.__pfHooks||[]).push(()=>{if($('csPf'))$('csPf').value=$('pfsel').value;snap();if(msgs.length&&meta&&meta.prof!==K()){$('csNew').click()}});
-window.__csRender=fill;
-fill();
-const base='A leitura do Claude funciona dentro da prévia do Claude. Aqui você pode copiar o dossiê completo e colar em qualquer IA.';$('csNote').dataset.base=base;
+let lastKind=null;
+(window.__pfHooks=window.__pfHooks||[]).push(()=>{if(!$('csPf'))return;$('csPf').value=$('pfsel').value;if(kind()!==lastKind){lastKind=kind();temaI=0;fill()}else snap();if(msgs.length&&meta&&meta.prof!==K())$('csNew').click()});
+window.__csRender=()=>{lastKind=kind();fill()};
+lastKind=kind();fill();
+const base='Este painel é calculado aqui mesmo. A leitura do Claude funciona dentro da prévia do Claude; aqui, o botão copia tudo (dados + instruções) pra colar em qualquer IA.';$('csNote').dataset.base=base;
 (async()=>{try{if(window.claude&&typeof window.claude.use==='function')AI=await window.claude.use('sample')}catch(e){AI=null}
-  if(!AI){$('csGo').style.display='none';$('csDiary').style.display='none';$('csNote').textContent=base;return}
-  try{DB=await window.claude.use('db')}catch(e){DB=null}})();
+  if(!AI){$('csGo').style.display='none';$('csDiary').style.display='none';$('csAsk').style.display='none';$('csNote').textContent=base;$('csCopy').textContent='⧉ Copiar pra outra IA';return}
+  $('csAsk').hidden=false;try{DB=await window.claude.use('db')}catch(e){DB=null}})();
 })();
 </script>
 <script>
