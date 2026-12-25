@@ -14430,7 +14430,8 @@ const prof=()=>NATAL_PROFILES[currentProfile];
 function birthMs(p){const d=window.__birthDate?window.__birthDate(p.birth):null;return d?+d:Date.UTC(2000,0,1)}
 function mahas(p){
   const moon=p.data.Lua.deg,nk=Math.floor(moon/NKW),f=(moon%NKW)/NKW,l0=ORD[nk%9],b=birthMs(p),start=b-f*YRS[l0]*YD,o=[];
-  let t=start;for(let j=0;j<10;j++){const l=ORD[(ORD.indexOf(l0)+j)%9],d=YRS[l]*YD;o.push({l,s:t,e:t+d});t+=d}
+  // o relógio de 120 anos recomeça sozinho: perfis antigos (países, empresas) seguem tendo capítulo hoje
+  const until=Math.max(b+120*YD,Date.now()+130*YD);let t=start;for(let j=0;j<10||t<until;j++){const l=ORD[(ORD.indexOf(l0)+j)%9],d=YRS[l]*YD;o.push({l,s:t,e:t+d});t+=d}
   return{list:o,nk,f,birth:b};
 }
 function subs(lord,s,len){const i=ORD.indexOf(lord),o=[];let t=s;for(let j=0;j<9;j++){const l=ORD[(i+j)%9],d=len*YRS[l]/120;o.push({l,s:t,e:t+d});t+=d}return o}
@@ -14483,9 +14484,9 @@ function render(){
   const W=l=>`${TEMA[l]} · regente em <em>${SIG[Math.floor(p.data[l].deg/30)]}, casa ${house(p,l)}</em> · rege ${naksOf(l).map(nkLink).join(', ')}`;
   const lv=(n,x,why)=>{const f=Math.max(0,Math.min(1,(now-x.s)/(x.e-x.s)));return `<div class="ds-lv"><div><div class="ds-lvn">${n}</div>${chip(x.l)}</div><div><div class="ds-dt">${fmtd(x.s)} → ${fmtd(x.e)} · ${Math.round(f*100)}%</div><div class="ds-bar"><b style="width:${f*100}%;background:${COL[x.l][0]}"></b></div><div class="ds-why">${why}</div></div></div>`};
   $('dsNow').innerHTML=lv('Mahadasha · anos',md,W(md.l))+lv('Antardasha · meses',ad,W(ad.l))+lv('Pratyantar · semanas',pd,TEMA[pd.l]);
-  const a=M.birth,b=Math.min(L[L.length-1].e,a+120*YD);
+  const a=now-M.birth>110*YD?now-60*YD:M.birth,b=a+120*YD,LV=L.filter(x=>x.e>a&&x.s<b);
   const mSel=(st.md&&L.find(x=>x.l===st.md.l&&Math.abs(x.s-st.md.s)<1))||md;
-  track($('dsT1'),$('dsA1'),L,a,b,mSel,x=>{st.md=x;st.ad=null;render()},x=>new Date(Math.max(x.s,a)).getUTCFullYear());
+  track($('dsT1'),$('dsA1'),LV,a,b,mSel,x=>{st.md=x;st.ad=null;render()},x=>new Date(Math.max(x.s,a)).getUTCFullYear());
   const A=subs(mSel.l,mSel.s,mSel.e-mSel.s),aSel=(st.ad&&A.find(x=>x.l===st.ad.l&&Math.abs(x.s-st.ad.s)<1))||find(A,now)||A[0];
   $('dsH2').innerHTML=`Antardashas <span>dentro de ${PT[mSel.l]} · toque para ler</span>`;$('dsC2').textContent=`${PT[mSel.l]} · ${fmtd(mSel.s)} → ${fmtd(mSel.e)}`;
   track($('dsT2'),$('dsA2'),A,mSel.s,mSel.e,aSel,x=>{st.md=mSel;st.ad=x;render()},x=>fmtm(x.s));
