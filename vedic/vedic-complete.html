@@ -917,14 +917,14 @@ body.nk-lock{overflow:hidden}
 </style>
 <div class="cs-wrap">
   <h1>Consulta <small>o quadro completo de uma pessoa, país ou empresa</small></h1>
-  <p class="cs-sub">Escolha quem, quando e sobre o quê. O painel abaixo se monta na hora com o capítulo do Dasha, o Retorno Solar e as datas que mais pesam no período e no tema. A leitura junta tudo em seções fixas, pra não virar mistura.</p>
+  <p class="cs-sub">Escolha quem, quando e sobre o quê. A leitura abaixo muda na hora.</p>
   <div class="cs-step"><span class="cs-lb">Quem</span><select id="csPf" aria-label="Perfil"></select></div>
-  <div class="cs-snap" id="csSnap"></div>
   <div class="cs-pick">
   <div class="cs-step"><span class="cs-lb">Quando</span><div class="cs-seg" id="csPer" role="group" aria-label="Período"></div></div>
   <div class="cs-step"><span class="cs-lb">Sobre o quê</span><div class="cs-foc" id="csFoc"></div></div>
   <div class="cs-finfo" id="csFocInfo"></div>
   </div>
+  <div class="cs-snap" id="csSnap"></div>
   <div class="cs-act"><button type="button" class="go" id="csGo">✦ Gerar quadro geral</button><button type="button" id="csCopy">⧉ Copiar dossiê completo</button><button type="button" id="csDiary">📖 Diário</button></div>
   <div class="cs-note" id="csNote"></div>
   <div class="cs-out" id="csOut"></div>
@@ -15006,7 +15006,7 @@ function fill(){const src=$('pfsel'),dst=$('csPf');dst.innerHTML=src.innerHTML;d
   $('csFoc').innerHTML=T.map((t,i)=>`<button type="button" data-i="${i}" class="${i===temaI?'on':''}">${t[0]}</button>`).join('');
   $('csChips').innerHTML=PERG[kind()].map(c=>`<button type="button">${c}</button>`).join('');snap()}
 $('csPf').onchange=()=>{const s=$('pfsel');s.value=$('csPf').value;s.dispatchEvent(new Event('change'))};
-const jump=()=>{const q=document.querySelector('#csSnap .qk');if(!q)return;q.classList.remove('flash');void q.offsetWidth;q.classList.add('flash');q.scrollIntoView({behavior:'smooth',block:'start'})};
+const jump=()=>{const q=document.querySelector('#csSnap .qk');if(!q)return;q.classList.remove('flash');void q.offsetWidth;q.classList.add('flash');const r=q.getBoundingClientRect();if(r.top>window.innerHeight*.8||r.bottom<0)q.scrollIntoView({behavior:'smooth',block:'start'})};
 $('csPer').onclick=e=>{const b=e.target.closest('button');if(!b)return;perK=b.dataset.k;[...$('csPer').children].forEach(x=>x.classList.toggle('on',x===b));snap();jump()};
 $('csFoc').onclick=e=>{const b=e.target.closest('button');if(!b)return;temaI=+b.dataset.i;[...$('csFoc').children].forEach(x=>x.classList.toggle('on',x===b));snap();jump()};
 $('csChips').onclick=e=>{const b=e.target.closest('button');if(b)ask(b.textContent)};
