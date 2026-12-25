@@ -882,7 +882,7 @@ body.nk-lock{overflow:hidden}
 .cs-box p{margin:3px 0;font-size:14.5px;line-height:1.45}
 .cs-box .d{font-family:Inter,sans-serif;font-size:12px;color:var(--mute)}
 .qk{padding:16px 18px}.qk h4{margin-bottom:10px}.qk p{font-size:16px;line-height:1.55;margin:8px 0}.qk-lt{color:#6a5a40;font-size:14.5px}
-.qk-ul{margin:4px 0 6px;padding:0;list-style:none}.qk-ul li{font-size:15.5px;line-height:1.5;margin:8px 0;padding-left:12px;border-left:3px solid #e8cf8f}
+.qk-t{font-size:18px!important;color:#5a3a86}.qk-ul{margin:4px 0 6px;padding:0;list-style:none}.qk-ul li{font-size:15.5px;line-height:1.5;margin:8px 0;padding-left:12px;border-left:3px solid #e8cf8f}
 .qk-d{display:block;font-family:Inter,sans-serif;font-size:11.5px;color:var(--gold);font-weight:600;letter-spacing:.02em}
 .qk-q{font-style:italic;color:#7a5c00;text-align:center;font-size:17px!important;margin-top:14px!important}
 .cs-raw{margin-top:2px}.cs-raw>summary{cursor:pointer;font-family:Inter,sans-serif;font-size:12.5px;color:var(--mute);padding:6px 2px}.cs-raw .cs-snap{margin-top:8px}
@@ -14860,7 +14860,7 @@ function quickText(o){ // o:{kind,label,P,md,ad,pd,turns,sr,ev,per,tema,fd}
   const K=o.kind,H=K==='pais'?QK.hC:K==='empresa'?QK.hE:QK.hP,PT=K==='pais'?QK.pC:K==='empresa'?QK.pE:QK.pP,D=o.P.data,A=D.ASC,fd=o.fd;
   const casa=sg=>A==null?null:((QK.sg.indexOf(sg)-Math.floor(A/30)+12)%12)+1;
   const sub=K==='pessoa'?'você':K==='pais'?'o país':'a empresa',Sub=sub[0].toUpperCase()+sub.slice(1);
-  const out=[];const DT=window.__DTX||{M:{},A:{}},C=window.__dashaCalc;
+  const out=[];let cap='',ano='',dat='',fim='';const DT=window.__DTX||{M:{},A:{}},C=window.__dashaCalc;
   // o capítulo
   if(o.md){const pm=C.PT[o.md.l],pa=o.ad?C.PT[o.ad.l]:null,ta=o.ad&&DT.A[o.md.l+'|'+o.ad.l],tm=DT.M[o.md.l];
     let t=`<p><b>O capítulo.</b> ${Sub} ${K==='pessoa'?'está':'está'} numa fase longa regida por ${pm} (até ${fd(o.md.e)})${pa?`, e dentro dela num trecho de ${pa} até ${fd(o.ad.e)}`:''}. `;
@@ -14868,11 +14868,11 @@ function quickText(o){ // o:{kind,label,P,md,ad,pd,turns,sr,ev,per,tema,fd}
     else if(tm)t+=`Tom da fase: ${esc(tm[1])}. Cuidado com: ${esc(tm[2])}.`;
     t+='</p>';
     if(o.turns.length){const tn=o.turns[0];const ta2=DT.A[tn.key];t+=`<p><b>Virada no período.</b> Em ${fd(tn.t)} começa o trecho de ${C.PT[tn.l]}${K==='pessoa'&&ta2?': '+esc(ta2[0]):'.'}</p>`}
-    out.push(t)}
+    cap=t}
   // o ano
   if(o.sr){const L=o.sr.lines,sun=/casa (\d+) do retorno/.exec(L[2]||''),asc=/cai na casa (\d+) natal/.exec(L[0]||'');
     const temas=[];if(sun)temas.push(H[+sun[1]-1]);if(asc&&(!sun||asc[1]!==sun[1]))temas.push(H[+asc[1]-1]);
-    if(temas.length)out.push(`<p><b>O ano.</b> Desde o último aniversário (${esc(o.sr.I.when.split(',')[0])}), ${K==='pessoa'?'seu ano de vida':K==='pais'?'o ano do país':'o ano da empresa'} gira em torno de <b>${esc(temas[0])}</b>${temas[1]?` e de <b>${esc(temas[1])}</b>`:''}.</p>`)}
+    if(temas.length)ano=(`<p><b>O ano.</b> Desde o último aniversário (${esc(o.sr.I.when.split(',')[0])}), ${K==='pessoa'?'seu ano de vida':K==='pais'?'o ano do país':'o ano da empresa'} gira em torno de <b>${esc(temas[0])}</b>${temas[1]?` e de <b>${esc(temas[1])}</b>`:''}.</p>`)}
   // datas
   const items=[],seen=new Set();
   o.ev.forEach(([t,x])=>{let m,s='';const when=/já em curso/.test(x)?'Já em andamento':fd(t);
@@ -14888,10 +14888,24 @@ function quickText(o){ // o:{kind,label,P,md,ad,pd,turns,sr,ev,per,tema,fd}
     else if(m=/^(\S+) entra em (\S+)(?: \(retrógrado\))? · casa (\d+) natal/.exec(x)){s=`<b>${m[1]}</b> chega na área de ${esc(H[+m[3]-1])}${QK.dur[m[1]]?`, onde fica ${QK.dur[m[1]]}`:''}. ${QK.mean[m[1]]||''}`}
     else if(/^RETORNO SOLAR/.test(x)){const sun=/casa (\d+) do retorno/.exec(x);s=`<b>Aniversário</b>: começa um novo ano${sun?`, centrado em ${esc(H[+sun[1]-1])}`:''}.`}
     if(s)items.push(`<li><span class="qk-d">${when}</span> ${s}</li>`)});
-  if(items.length)out.push(`<p><b>O que marca o período.</b></p><ul class="qk-ul">${items.join('')}</ul>`);
-  else out.push('<p><b>O que marca o período.</b> Nenhum movimento forte nesse tema agora. O clima vem do capítulo e do ano acima.</p>');
-  if(K==='pessoa'&&o.md&&o.ad){const ta=DT.A[o.md.l+'|'+o.ad.l];if(ta&&ta[3])out.push(`<p class="qk-q">${esc(ta[3])}</p>`)}
-  return out.join('');
+  if(items.length)dat=(`<p><b>O que marca o período.</b></p><ul class="qk-ul">${items.join('')}</ul>`);
+  else dat=('<p><b>O que marca o período.</b> Nenhum movimento forte nesse tema agora. O clima vem do capítulo e do ano acima.</p>');
+  if(K==='pessoa'&&o.md&&o.ad){const ta=DT.A[o.md.l+'|'+o.ad.l];if(ta&&ta[3])fim=(`<p class="qk-q">${esc(ta[3])}</p>`)}
+  const T=o.tema;if(!T||!T[2].length)return cap+ano+dat+fim;
+  // tema escolhido: abre com o tema, depois as datas, depois o fundo (fase e ano) ligado ao tema
+  const [tn,,TH,TKA]=T,LK=['Marte','Venus','Mercurio','Lua','Sol','Mercurio','Venus','Marte','Jupiter','Saturno','Saturno','Jupiter'],NMp={Sol:'Sol',Lua:'Lua',Mercurio:'Mercúrio',Venus:'Vênus',Marte:'Marte',Jupiter:'Júpiter',Saturno:'Saturno',Urano:'Urano',Netuno:'Netuno',Plutao:'Plutão',Rahu:'Rahu',Ketu:'Ketu'};
+  const hOf=l=>A==null?null:((Math.floor(l/30)-Math.floor(A/30)+12)%12)+1,areas=TH.map(h=>H[h-1]);
+  const ties=l=>{if(!l||A==null)return[];const r=[];TH.forEach(h=>{if(LK[(Math.floor(A/30)+h-1)%12]===l)r.push(`comanda a área de ${H[h-1]}`)});const pl=D[l];if(pl&&typeof pl==='object'&&TH.includes(hOf(pl.deg)))r.push(`está na área de ${H[hOf(pl.deg)-1]}`);return r};
+  let it=`<p class="qk-t"><b>${esc(tn)}</b> — ${esc(areas.join('; '))}.</p>`;
+  const born=[];Object.keys(NMp).forEach(n=>{const v=D[n];if(v&&typeof v==='object'&&TH.includes(hOf(v.deg)))born.push(NMp[n])});
+  if(born.length)it+=`<p>${K==='pessoa'?'Você nasceu':K==='pais'?'O país nasceu':'A empresa nasceu'} com ${born.join(', ').replace(/, ([^,]*)$/,' e $1')} nessas áreas: o tema é ${born.length>1?'forte':'marcado'} no mapa de base.</p>`;
+  if(o.md){const t1=ties(o.md.l),t2=o.ad?ties(o.ad.l):[];
+    if(t1.length||t2.length)it+=`<p><b>A fase atual mexe com isso.</b> ${t1.length?`${C.PT[o.md.l]}, que rege a fase longa, ${t1.join(' e ')}`:''}${t1.length&&t2.length?'; e ':''}${t2.length?`${C.PT[o.ad.l]}, do trecho atual (até ${fd(o.ad.e)}), ${t2.join(' e ')}`:''}. É um tema ativo agora.</p>`;
+    else it+=`<p><b>Não é o assunto central da fase.</b> O Dasha de agora (${C.PT[o.md.l]}${o.ad?' › '+C.PT[o.ad.l]:''}) não passa por essas áreas, então o tema anda pelos trânsitos abaixo.</p>`}
+  if(o.sr){const sun=/casa (\d+) do retorno/.exec(o.sr.lines[2]||''),as2=/cai na casa (\d+) natal/.exec(o.sr.lines[0]||'');const hit=[sun&&+sun[1],as2&&+as2[1]].filter(h=>h&&TH.includes(h));
+    if(hit.length)it+=`<p><b>E o ano está focado aí:</b> ${esc(H[hit[0]-1])}.</p>`}
+  const capS=o.md?`<p class="qk-lt"><b>Fundo:</b> fase de ${C.PT[o.md.l]} até ${fd(o.md.e)}${o.ad?`, trecho de ${C.PT[o.ad.l]} até ${fd(o.ad.e)}`:''}. Escolha "Geral" para a leitura completa da fase.</p>`:'';
+  return it+dat+capS+fim;
 }
 
 // painel: leitura rápida em linguagem simples + os dados por trás (muda com pessoa, período e tema)
@@ -14913,7 +14927,7 @@ function snap(){const k=K(),p=P(),D=p.data,S=TL_S,now=Date.now(),C=window.__dash
     const head=`Datas do período · ${esc(lbl.toLowerCase())}${tema()[0]==='Geral'?'':' · '+esc(tema()[0].toLowerCase())}`;
     box.push(`<div class="cs-box" style="grid-column:1/-1"><h4>${head}</h4>${ev.length?ev.map(([t,x])=>`<div class="cs-ev"><b>${/já em curso/.test(x)?'em curso':fd(t)}</b> · ${esc((/^RETORNO SOLAR/.test(x)?x.split(' | ').slice(0,2).join(' | '):x).split(' · exato em ')[0].replace(/: (de|já em curso)/,' · $1'))}${/exato em/.test(x)&&!/trânsito rápido/.test(x)?' · <b>exato '+esc(x.split(' · exato em ')[1])+'</b>':''}</div>`).join('')+(all.length>N?`<p class="d">+${all.length-N} eventos no dossiê completo</p>`:''):'<p class="d">Nenhum trânsito forte sobre este tema no período.</p>'}</div>`)}catch(e){}
   const [tn,td]=tema();
-  let q='';try{q=quickText({kind:kind(),P:p,md,ad,pd,turns,sr,ev,fd})}catch(e){q='<p>Não consegui montar a leitura rápida.</p>'}
+  let q='';try{q=quickText({kind:kind(),P:p,md,ad,pd,turns,sr,ev,fd,tema:tema()})}catch(e){q='<p>Não consegui montar a leitura rápida.</p>'}
   $('csSnap').innerHTML=`<div class="cs-box qk" style="grid-column:1/-1"><h4>Leitura rápida · ${esc(p.label)} · ${esc(lbl.toLowerCase())}${tn==='Geral'?'':' · '+esc(tn.toLowerCase())}</h4>${q}</div><details class="cs-raw" style="grid-column:1/-1"><summary>ver os dados por trás</summary><div class="cs-snap">${box.join('')}</div></details>`;
   $('csFocInfo').textContent=tn==='Geral'?'Tema: o quadro todo.':`Olhando: ${td}.`;
   $('csGo').textContent=`✦ Leitura profunda do Claude · ${tn} · ${lbl.toLowerCase()}`}

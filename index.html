@@ -52,6 +52,7 @@ main iframe.on{display:block}
 <main id="stage"><div class="ld" id="ld"><div class="orb"></div><span>decifrando o kosmos...</span></div></main>
 <script>
 // KOSMOS · casca: cada seção é carregada só quando aberta e fica viva ao trocar de aba (estado preservado).
+const KV='202612251211'; // versão: muda a cada atualização, pra o navegador não mostrar a seção velha do cache
 (function(){
 const tabs=[...document.querySelectorAll('#tabs button')],stage=document.getElementById('stage'),ld=document.getElementById('ld'),frames={};
 const KEY='kosmos.aba';
@@ -60,7 +61,7 @@ function stored(){try{return localStorage.getItem(KEY)}catch(e){return null}}
 function frameFor(src){
   if(frames[src])return frames[src];
   const f=document.createElement('iframe');f.title='KOSMOS';f.setAttribute('allow','clipboard-read; clipboard-write');
-  f.src=src+(src.includes('?')?'&':'?')+'kosmos=1';
+  f.src=src+(src.includes('?')?'&':'?')+'kosmos=1&v='+KV;
   const st={el:f,ready:false,queue:null};frames[src]=st;
   f.addEventListener('load',()=>{st.ready=true;if(st.queue){const q=st.queue;st.queue=null;q()}if(f.classList.contains('on'))ld.classList.remove('on')});
   stage.appendChild(f);return st;
