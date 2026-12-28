@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+<script src="../core/ai.js"></script>
 <meta name="color-scheme" content="only light">
 <script>
 /* KOSMOS · dentro da casca (index.html): esconde as abas próprias e herda o acesso ao Claude da página-mãe */
@@ -15025,10 +15026,10 @@ let lastKind=null;
 (window.__pfHooks=window.__pfHooks||[]).push(()=>{if(!$('csPf'))return;$('csPf').value=$('pfsel').value;if(kind()!==lastKind){lastKind=kind();temaI=0;fill()}else snap();if(msgs.length&&meta&&meta.prof!==K())$('csNew').click()});
 window.__csRender=()=>{lastKind=kind();fill()};
 lastKind=kind();fill();
-const base='Este painel é calculado aqui mesmo. A leitura do Claude funciona dentro da prévia do Claude; aqui, o botão copia tudo (dados + instruções) pra colar em qualquer IA.';$('csNote').dataset.base=base;
-(async()=>{try{if(window.claude&&typeof window.claude.use==='function')AI=await window.claude.use('sample')}catch(e){AI=null}
-  if(!AI){$('csGo').style.display='none';$('csDiary').style.display='none';$('csAsk').style.display='none';$('csNote').textContent=base;$('csCopy').textContent='⧉ Copiar pra outra IA';return}
-  $('csAsk').hidden=false;try{DB=await window.claude.use('db')}catch(e){DB=null}})();
+const base='Este painel é calculado aqui mesmo, com Swiss Ephemeris. Para o Claude escrever a leitura na hora e conversar com você, ligue a leitura ao vivo (✦ IA no topo). Sem ela, o botão copia tudo (dados + instruções) pra colar em qualquer IA.';$('csNote').dataset.base=base;
+(async()=>{try{AI=window.KosmosAI?await KosmosAI.getAI():(window.claude&&typeof window.claude.use==='function'?await window.claude.use('sample'):null)}catch(e){AI=null}
+  if(!AI){$('csGo').style.display='none';$('csDiary').style.display='none';$('csAsk').style.display='none';$('csNote').textContent=base;if(window.KosmosAI){const lb=document.createElement('button');lb.type='button';lb.className='kai-on';lb.textContent='✦ Ligar leitura ao vivo';lb.style.cssText='display:block;margin:10px 0 0;background:#e8d5a0;color:#1a1408;border:0;border-radius:10px;padding:10px 14px;font-weight:700;cursor:pointer';lb.onclick=()=>KosmosAI.openSetup();$('csNote').appendChild(lb)}$('csCopy').textContent='⧉ Copiar pra outra IA';return}
+  $('csAsk').hidden=false;try{DB=window.KosmosAI?await KosmosAI.getDB():await window.claude.use('db')}catch(e){DB=null}})();
 })();
 </script>
 <script>
@@ -15119,7 +15120,7 @@ function diary(){let ov=document.getElementById('aiDiaryOv');
   ov.style.display='flex';list(ov)}
 let ALL=[];
 async function list(ov){const ls=ov.querySelector('.ls'),f=ov.querySelector('#aiDf');
-  if(!DB){ls.innerHTML='<div class="em">O diário só funciona dentro da prévia do Claude.</div>';return}
+  if(!DB){ls.innerHTML='<div class="em">O diário precisa da leitura ao vivo ligada (✦ IA no topo).</div>';return}
   if(!ALL.length)ls.innerHTML='<div class="em">carregando…</div>';
   const t=setTimeout(()=>{if(!ALL.length)ls.innerHTML='<div class="em">O diário ainda não respondeu. Tente abrir de novo em instantes.</div>'},10000);
   try{const snap=await DB.collection('leituras').orderBy('createdAt','desc').limit(500).get();clearTimeout(t);ALL=snap.docs.map(d=>({id:d.id,...d.data()}))}catch(e){clearTimeout(t);ls.innerHTML='<div class="em">Não consegui abrir o diário agora.</div>';return}
@@ -15137,9 +15138,11 @@ function addDiaryButtons(){
   const bar=document.querySelector('#v-wheel .wbar');if(bar&&!bar.querySelector('.aiDiary')){const b=document.createElement('button');b.type='button';b.className='aiDiary';b.textContent='📖 Diário';b.onclick=diary;const tr=document.getElementById('trRing');(tr&&tr.parentNode===bar)?bar.insertBefore(b,tr):bar.appendChild(b)}
   const ds=document.querySelector('#v-dasha .ds-top');if(ds&&!ds.querySelector('.aiDiary')){const b=document.createElement('button');b.type='button';b.className='aiDiary';b.textContent='📖 Diário';b.onclick=diary;ds.appendChild(b)}}
 (async()=>{
-  try{AI=await window.claude.use('sample')}catch(e){AI=null}
+  try{AI=window.KosmosAI?await KosmosAI.getAI():await window.claude.use('sample')}catch(e){AI=null}
+  try{if(AI&&parent!==window&&!parent.__kosmosAI)parent.__kosmosAI=AI}catch(e){}
   if(!AI)return;
-  try{DB=await window.claude.use('db')}catch(e){DB=null}
+  try{DB=window.KosmosAI?await KosmosAI.getDB():await window.claude.use('db')}catch(e){DB=null}
+  try{if(DB&&parent!==window&&!parent.__kosmosDB)parent.__kosmosDB=DB}catch(e){}
   addDiaryButtons();scan();
   const mo=new MutationObserver(()=>scan());['w-info','m-info','dsRead'].forEach(id=>{const el=document.getElementById(id);if(el)mo.observe(el,{childList:true})});
 })();

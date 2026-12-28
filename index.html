@@ -15,6 +15,7 @@ body{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidd
 .kb .brand{display:flex;align-items:baseline;gap:8px;white-space:nowrap;cursor:default}
 .kb .brand b{font-family:Georgia,"Times New Roman",serif;font-weight:normal;letter-spacing:.32em;font-size:17px}
 .kb .brand i{font-family:Georgia,serif;font-size:12px;color:#b8a57c}
+.kb .kai{margin-left:6px;align-self:center;background:rgba(232,213,160,.08);color:#e8d5a0;border:1px solid rgba(232,213,160,.35);border-radius:999px;padding:3px 10px;font:600 11.5px Inter,system-ui,sans-serif;cursor:pointer;letter-spacing:.02em}.kb .kai.on{background:#e8d5a0;color:#1a1408}.kb .kai.off::after{content:" · ligar";opacity:.75}
 .kt{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;flex:1;justify-content:flex-end}
 .kt::-webkit-scrollbar{display:none}
 .kt button{font:inherit;font-size:13px;color:#cdbf9f;background:none;border:0;padding:8px 12px;border-radius:18px;cursor:pointer;white-space:nowrap;display:flex;gap:6px;align-items:center}
@@ -35,13 +36,20 @@ main iframe.on{display:block}
   .kt{gap:0}.kt button{flex:1 1 0;flex-direction:column;gap:1px;font-size:11px;padding:5px 2px;border-radius:12px;min-width:0}.kt button .ic{font-size:17px;line-height:1}
   .kt .sep{display:none}
 }
+@media (orientation:landscape) and (max-height:520px){
+  .kb{height:34px;gap:10px;transition:margin-top .2s ease}.kb .brand i{display:none}.kb .brand b{font-size:13px;letter-spacing:.25em}
+  .kt button{padding:4px 10px;font-size:12px}
+  body.chrome-hid .kb{margin-top:-34px}
+}
 </style>
+<script src="core/ai.js"></script>
 </head>
 <body>
 <header class="kb">
-  <div class="brand" title="κόσμος: ordem, arranjo, universo"><b>KOSMOS</b><i>decifrando o kosmos...</i></div>
+  <div class="brand" title="κόσμος: ordem, arranjo, universo"><b>KOSMOS</b><i>decifrando o kosmos...</i><button type="button" class="kai" id="kaiBtn" title="Leitura ao vivo com Claude">✦ IA</button></div>
   <nav class="kt" id="tabs" aria-label="Seções">
-    <button data-s="mundana" data-f="mundana.html"><span class="ic">🌍</span><span>Mundana</span></button>
+    <button data-s="mundana" data-f="mundana-m.html"><span class="ic">🌍</span><span>Mundana</span></button>
+    <button data-s="eras" data-f="mundana-m.html?view=eras"><span class="ic">🌀</span><span>Eras</span></button>
     <span class="sep"></span>
     <button data-s="roda" data-f="vedic/vedic-complete.html" data-v="wheel"><span class="ic">🔮</span><span>Mapa</span></button>
     <button data-s="matrix" data-f="vedic/vedic-complete.html" data-v="matrix"><span class="ic">📊</span><span>Matrix</span></button>
@@ -52,7 +60,7 @@ main iframe.on{display:block}
 <main id="stage"><div class="ld" id="ld"><div class="orb"></div><span>decifrando o kosmos...</span></div></main>
 <script>
 // KOSMOS · casca: cada seção é carregada só quando aberta e fica viva ao trocar de aba (estado preservado).
-const KV='202612251810'; // versão: muda a cada atualização, pra o navegador não mostrar a seção velha do cache
+const KV='202612282202'; // versão: muda a cada atualização, pra o navegador não mostrar a seção velha do cache
 (function(){
 const tabs=[...document.querySelectorAll('#tabs button')],stage=document.getElementById('stage'),ld=document.getElementById('ld'),frames={};
 const KEY='kosmos.aba';
@@ -81,9 +89,12 @@ function open(sec,push){
 tabs.forEach(b=>b.addEventListener('click',()=>open(b.dataset.s)));
 window.addEventListener('hashchange',()=>open(location.hash.slice(1),false));
 window.__kosmosOpen=open; // as seções podem pedir troca de aba
+addEventListener('message',e=>{const m=e.data;if(m&&m.kosmos==='chrome')document.body.classList.toggle('chrome-hid',!!m.hide&&matchMedia('(orientation:landscape) and (max-height:520px)').matches)});
+window.__kosmosGo=(sec,msg)=>{open(sec);const b=tabs.find(x=>x.dataset.s===sec);if(!b)return;const st=frames[b.dataset.f];if(!st)return;const send=()=>{try{st.el.contentWindow.postMessage(msg,'*')}catch(e){}};st.ready?send():(st.queue=send)};
 window.__kosmosSync=v=>{const b=tabs.find(x=>x.dataset.v===v);if(!b||b.classList.contains('on'))return;tabs.forEach(x=>x.classList.toggle('on',x===b));store(b.dataset.s);history.replaceState(null,'','#'+b.dataset.s)};
 open((location.hash||'').slice(1)||stored()||'roda',false);
 })();
 </script>
+<script>(function(){const b=document.getElementById("kaiBtn");if(!b||!window.KosmosAI)return;const m=KosmosAI.mode();b.classList.add(m==="off"?"off":"on");b.title=m==="app"?"Leitura ao vivo ativa (app do Claude)":m==="chave"?"Leitura ao vivo ativa (sua chave)":"Ligar a leitura ao vivo com Claude";b.onclick=()=>KosmosAI.openSetup();window.__kosmosAISetup=()=>KosmosAI.openSetup()})();</script>
 </body>
 </html>
