@@ -16,9 +16,9 @@
   const TIER={fast:'claude-haiku-5-5',default:'claude-sonnet-5-5',complex:'claude-opus-5-5'};
   const SYS='Você é o intérprete do KOSMOS, um software de leitura energética (astrologia mundana, mapa pessoal, trânsitos, Jyotish). '+
     'Os dados que chegam nas mensagens foram calculados com Swiss Ephemeris: trate posições, graus e datas como exatos e nunca invente outros. '+
-    'Escreva em português brasileiro. Curto e denso, imagens vivas, profundo sem ser hermético, acessível sem ser raso. '+
+    'Escreva em português brasileiro, sem enchimento, com imagens vivas, profundo sem ser hermético, acessível sem ser raso. '+
     'Acolha quem está reativo e quem está despertando sem rotular ninguém. Sempre a dualidade luz/sombra; nunca fatalista. '+
-    'Siga o formato pedido na mensagem. Em perguntas de continuação, responda à pergunta usando a leitura e os dados já dados na conversa.';
+    'Quando a mensagem definir tom, tamanho e estrutura, ela manda: siga à risca. Em perguntas de continuação, responda à pergunta usando a leitura e os dados já dados na conversa.';
   const cfg=()=>{try{return JSON.parse(localStorage.getItem(LS)||'null')}catch(e){return null}};
   const setCfg=c=>{try{c?localStorage.setItem(LS,JSON.stringify(c)):localStorage.removeItem(LS)}catch(e){}};
   const hasRuntime=()=>{try{if(window.claude&&typeof window.claude.use==='function')return true;if(parent!==window&&parent.claude&&typeof parent.claude.use==='function')return true}catch(e){}return false};
