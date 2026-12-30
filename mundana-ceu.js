@@ -294,21 +294,21 @@ function buildZodiacWheelSVG(opts){
     placed.push({x:px,y:py,s});ppos[pl.id]={x:px,y:py,s};
   });
   const DLB=[];const PT=opts.ptag||{},PTN={caz:'cazimi',comb:'combusto',opo:'oposição'},PTC={caz:'#ffd75a',comb:'#ff8a4a',opo:'#9fd0ff'};
-  Object.keys(PT).forEach(id=>{const p=ppos[id];if(!p)return;const c=PTC[PT[id]];out.push(PT[id]==='caz'?`<circle cx="${f(p.x)}" cy="${f(p.y)}" r="${f(p.s+4)}" fill="none" stroke="${c}" stroke-width="1.6"><animate attributeName="stroke-opacity" values=".5;1;.5" dur="2.4s" repeatCount="indefinite"/></circle><circle cx="${f(p.x)}" cy="${f(p.y)}" r="${f(p.s+7)}" fill="none" stroke="${c}" stroke-opacity=".35" stroke-width="0.8"/>`:PT[id]==='comb'?`<circle cx="${f(p.x)}" cy="${f(p.y)}" r="${f(p.s+4)}" fill="none" stroke="${c}" stroke-width="1.2" stroke-dasharray="2,2.5" stroke-opacity=".9"/>`:`<circle cx="${f(p.x)}" cy="${f(p.y)}" r="${f(p.s+5)}" fill="none" stroke="${c}" stroke-width="1" stroke-opacity=".8"/>`)});
+  Object.keys(PT).forEach(id=>{const p=ppos[id];if(!p)return;const c=PTC[PT[id]];out.push(`<g data-pl="${id}">`+(PT[id]==='caz'?`<circle cx="${f(p.x)}" cy="${f(p.y)}" r="${f(p.s+4)}" fill="none" stroke="${c}" stroke-width="1.6"><animate attributeName="stroke-opacity" values=".5;1;.5" dur="2.4s" repeatCount="indefinite"/></circle><circle cx="${f(p.x)}" cy="${f(p.y)}" r="${f(p.s+7)}" fill="none" stroke="${c}" stroke-opacity=".35" stroke-width="0.8"/>`:PT[id]==='comb'?`<circle cx="${f(p.x)}" cy="${f(p.y)}" r="${f(p.s+4)}" fill="none" stroke="${c}" stroke-width="1.2" stroke-dasharray="2,2.5" stroke-opacity=".9"/>`:`<circle cx="${f(p.x)}" cy="${f(p.y)}" r="${f(p.s+5)}" fill="none" stroke="${c}" stroke-width="1" stroke-opacity=".8"/>`)+'</g>')});
   const DSH=opts.dist?['Mercurio','Venus','Sol','Marte','Jupiter','Saturno']:[];
-  [...new Set([...DSH,...Object.keys(PT)])].forEach(id=>{const p=ppos[id];if(!p)return;const dv=opts.dist&&opts.dist[id]!=null?opts.dist[id].toFixed(opts.dist[id]<10?2:1).replace('.',',')+' UA':'',tg=PT[id]?PTN[PT[id]]:'';const t=[dv,tg].filter(Boolean).join(' · ');if(!t)return;DLB.push(`<g class="dist"><text x="${f(p.x)}" y="${f(p.y+p.s+15)}" font-size="8.5" fill="#e8dcb8" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="Inter,system-ui,sans-serif" stroke="#03040c" stroke-width="2.6" paint-order="stroke">${t}</text></g>`)});
+  [...new Set([...DSH,...Object.keys(PT)])].forEach(id=>{const p=ppos[id];if(!p)return;const dv=opts.dist&&opts.dist[id]!=null?opts.dist[id].toFixed(opts.dist[id]<10?2:1).replace('.',',')+' UA':'',tg=PT[id]?PTN[PT[id]]:'';const t=[dv,tg].filter(Boolean).join(' · ');if(!t)return;DLB.push(`<g class="dist" data-pl="${id}"><text x="${f(p.x)}" y="${f(p.y+p.s+15)}" font-size="8.5" fill="#e8dcb8" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="Inter,system-ui,sans-serif" stroke="#03040c" stroke-width="2.6" paint-order="stroke">${t}</text></g>`)});
   function curvedLabel(label,r,centerDeg,col,fs){
     const [lx,ly]=xy(centerDeg,r);
     return txt(lx,ly,label,{fs,fill:col,w:600,rot:tanRot(centerDeg),op:.85,fam:'Georgia, serif'});
   }
   PL_TMPL.forEach(pl=>{
-    const p=ppos[pl.id];const deg=NAT[pl.id].deg;
+    const p=ppos[pl.id];const deg=NAT[pl.id].deg;out.push(`<g data-pl="${pl.id}">`);
     const [zx,zy]=xy(deg,R.ringIn);
     out.push(`<line x1="${cx}" y1="${cy}" x2="${f(p.x)}" y2="${f(p.y)}" stroke="${pl.col}66" stroke-width="0.7" stroke-dasharray="2,4"/>`);
     out.push(`<line x1="${f(p.x)}" y1="${f(p.y)}" x2="${f(zx)}" y2="${f(zy)}" stroke="${pl.col}88" stroke-width="0.8"/>`);
     out.push(`<circle cx="${f(zx)}" cy="${f(zy)}" r="2" fill="${pl.col}"/>`);
     const [dx,dy]=xy(deg,R.ringIn-12);
-    out.push(`<g><text x="${f(dx)}" y="${f(dy)}" font-size="11" fill="${pl.col}" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="monospace" stroke="#03040c" stroke-width="2.4" paint-order="stroke">${Math.floor(((deg%360)+360)%360%30)}°</text></g>`);
+    out.push(`<g><text x="${f(dx)}" y="${f(dy)}" font-size="11" fill="${pl.col}" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="monospace" stroke="#03040c" stroke-width="2.4" paint-order="stroke">${Math.floor(((deg%360)+360)%360%30)}°</text></g>`);out.push('</g>');
   });
   PL_TMPL.forEach(pl=>{
     const r=rOf(pl);if(r<26)return;
@@ -540,18 +540,18 @@ function buildZodiacWheelSVG(opts){
     if(NAT[pl.id].rx)g+=txt(x,y+s+11,'℞',{fs:12,fill:'#e05030',w:800,fam:'monospace'});
     return g;
   }
-  PL_TMPL.forEach(pl=>out.push(sphere(pl)));
+  PL_TMPL.forEach(pl=>out.push(`<g data-pl="${pl.id}">`+sphere(pl)+'</g>'));
 
   // ── math points (Lilith, NodoN) ──
   MATH_PTS.forEach(mp=>{
-    const deg=NAT[mp.id].deg;const r=R.ringIn-44;const [px,py]=xy(deg,r);
+    const deg=NAT[mp.id].deg;const r=R.ringIn-44;const [px,py]=xy(deg,r);out.push(`<g data-pl="${mp.id}">`);
     const [zx,zy]=xy(deg,R.ringIn);
     out.push(`<line x1="${cx}" y1="${cy}" x2="${f(px)}" y2="${f(py)}" stroke="${mp.col}40" stroke-width="0.6" stroke-dasharray="2,4"/>`);
     out.push(`<line x1="${f(px)}" y1="${f(py)}" x2="${f(zx)}" y2="${f(zy)}" stroke="${mp.col}88" stroke-width="0.7"/>`);
     out.push(`<circle cx="${f(zx)}" cy="${f(zy)}" r="2" fill="${mp.col}"/>`);
     out.push(nodeArt({id:mp.id==='NodoN'?'Rahu':mp.id==='NodoS'?'Ketu':mp.id},px,py,NK));
     const [dx,dy]=xy(deg,R.ringIn-12);
-    out.push(`<text x="${f(dx)}" y="${f(dy)}" font-size="10" fill="${mp.col}" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="monospace" stroke="#03040c" stroke-width="2.2" paint-order="stroke">${Math.floor(((deg%360)+360)%360%30)}°</text>`);
+    out.push(`<text x="${f(dx)}" y="${f(dy)}" font-size="10" fill="${mp.col}" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="monospace" stroke="#03040c" stroke-width="2.2" paint-order="stroke">${Math.floor(((deg%360)+360)%360%30)}°</text>`);out.push('</g>');
   });
 
   // ── FIXED STARS — true Fagan-Bradley sidereal degrees ──
