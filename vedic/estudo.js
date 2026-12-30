@@ -367,7 +367,24 @@ function setupMx(){const V=$('#v-matrix');if(!V)return;const w=V.querySelector('
   md.remove&&md.remove();const desk=innerWidth>=1000;MXMODE=desk?'tab':'pick';
   V.classList.toggle('es-mxpick',MXMODE==='pick');V.classList.toggle('es-mxtab',MXMODE==='tab');
   let pk=w.querySelector('.es-pk');if(!pk){pk=document.createElement('div');pk.className='es-pk';w.insertBefore(pk,w.querySelector('#mtx'))}
-  pk.style.display=MXMODE==='pick'?'':'none';if(MXMODE==='pick')renderPick(pk)}
+  pk.style.display=MXMODE==='pick'?'':'none';document.body.classList.toggle('es-mxpick',MXMODE==='pick');if(MXMODE==='pick'){renderPick(pk);mxTidy(pk)}else{const lg=document.querySelector('.es-howto .legend'),w=document.querySelector('#esMxPane .mx-wrap');if(lg&&w)w.prepend(lg);mxSheet(false)}}
+function mxTidy(pk){const app=pk.closest('.app');if(!app)return;const lg=app.querySelector('.legend');let d=app.querySelector('.es-howto');
+  if(!d){d=document.createElement('details');d.className='es-howto';d.innerHTML='<summary>ⓘ como ler · legenda e notas</summary><div class="es-howin"><p class="es-arw"><b style="color:#b8860b">▲▲▲</b> exaltação · <b style="color:#c9a24a">▲▲</b> domicílio · <b style="color:#d9bd78">▲</b> amigo · <span style="color:#9a8f78">neutro</span> · <span style="color:#a39a8a">▼</span> inimigo · <span style="color:#b9b2a6">▼▼</span> debilitação — quanto mais dourado, mais forte; quanto mais apagado, mais fraco.</p></div>'}
+  if(pk.nextSibling!==d)pk.after(d);if(lg&&lg.parentElement!==d.querySelector('.es-howin'))d.querySelector('.es-howin').appendChild(lg);
+  const side=app.querySelector('.side');if(side&&!side.querySelector('.es-shx')){const x=document.createElement('button');x.type='button';x.className='es-shx';x.textContent='×';x.onclick=()=>mxSheet(false);side.prepend(x)}
+  if(!$('#esMxBk')){const bk=document.createElement('div');bk.id='esMxBk';bk.onclick=()=>mxSheet(false);document.body.appendChild(bk)}}
+function mxSheet(on){const side=document.querySelector('#esMxPane .side');if(side)side.classList.toggle('es-open',on);const bk=$('#esMxBk');if(bk)bk.classList.toggle('on',on);if(on&&side)side.scrollTop=0}
+const mxCSS=`
+body.es-mxpick #esMxPane .side{position:fixed;left:0;right:0;bottom:0;top:auto;width:auto;max-width:640px;margin:0 auto;max-height:80vh;overflow-y:auto;z-index:9999;background:#fffdf8;border-radius:20px 20px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.18);transform:translateY(105%);transition:transform .25s ease;padding-top:14px;box-sizing:border-box}
+body.es-mxpick #esMxPane .side.es-open{transform:none}
+body.es-mxpick #esMxPane .side .cdx{display:none}
+body.es-mxpick #esMxPane .side .side-head{padding-right:44px}
+.es-shx{display:none}body.es-mxpick .es-shx{display:block;position:absolute;top:10px;right:12px;border:0;background:#f1ebdc;border-radius:50%;width:32px;height:32px;font-size:18px;cursor:pointer;color:#5b513e;z-index:2}
+#esMxBk{position:fixed;inset:0;background:rgba(20,16,10,.45);z-index:9998;opacity:0;pointer-events:none;transition:opacity .2s}#esMxBk.on{opacity:1;pointer-events:auto}
+body:not(.es-mxpick) .es-howto>summary{display:none}body:not(.es-mxpick) .es-howto .es-arw{display:none}
+body.es-mxpick .es-howto{margin:14px 12px 20px;border-top:1px solid #e6dcc4;padding-top:10px}body.es-mxpick .es-howto>summary{cursor:pointer;font:600 13px Inter,sans-serif;color:#7a5c00;list-style:none}body.es-mxpick .es-howto>summary::-webkit-details-marker{display:none}
+body.es-mxpick .es-howto .legend{margin-top:8px}.es-arw{font-size:.86rem;line-height:1.5;color:#5b513e;margin:8px 0}
+`;{const st4=document.createElement('style');st4.textContent=mxCSS;document.head.appendChild(st4)}
 function renderPick(pk){const byPl=PK.by==='pl';
   const chips=byPl?MPL.map((p,i)=>`<button type="button" data-pi="${i}" class="${i===PK.i?'on':''}">${p.s} ${esc(p.n)}</button>`).join(''):SIGNS.map((s,i)=>`<button type="button" data-pi="${i}" class="${i===PK.i?'on':''}">${NAV_S[i]} ${esc(s.pt)}<small>${s.rs} ${esc(s.ruler)}</small></button>`).join('');
   let ls='';
@@ -381,7 +398,7 @@ document.addEventListener('click',e=>{const V=e.target.closest('#v-matrix');if(!
   const pk=b.closest('.es-pk');if(!pk)return;
   if(b.dataset.by){PK.by=b.dataset.by;PK.i=0;PK.sel=null;return renderPick(pk)}
   if(b.dataset.pi!=null){PK.i=+b.dataset.pi;PK.sel=null;return renderPick(pk)}
-  if(b.dataset.p!=null){const pi=+b.dataset.p,si=+b.dataset.s;PK.sel=PK.by==='pl'?si:pi;renderPick(pk);showMx(pi,si);const inf=$('#m-info');if(inf&&innerWidth<1000)inf.scrollIntoView({behavior:'smooth',block:'start'})}
+  if(b.dataset.p!=null){const pi=+b.dataset.p,si=+b.dataset.s;PK.sel=PK.by==='pl'?si:pi;renderPick(pk);showMx(pi,si);if(MXMODE==='pick')mxSheet(true)}
 });
 
 
