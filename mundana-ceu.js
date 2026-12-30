@@ -279,6 +279,7 @@ function buildZodiacWheelSVG(opts){
   function gR(d){const x=(Math.log10(Math.max(d,.2))+0.62)/2.34;return (0.13+0.73*Math.max(0,Math.min(1,x)))*R.disk}
   function rOf(pl){if(GEO&&GEO[pl.id])return gR(GEO[pl.id].d);if(GEO&&pl.id==='Lua')return 0.075*R.disk;if(GEO&&pl.id==='Quiron')return gR(13.7);return orbR(pl.orbitIdx)}
   if(GEO){out.push(`<style>.orbp{fill:none;stroke-width:.6;stroke-opacity:.28;transition:stroke-opacity .25s,stroke-width .25s}svg[data-sel]:not([data-sel=""]) .orbp{stroke-opacity:.1}${PL_TMPL.map(pl=>`svg[data-sel="${pl.id}"] .orbp-${pl.id}{stroke-opacity:.95;stroke-width:1.5}`).join('')}</style>`);
+    ['NodoN','NodoS'].forEach(id=>{if(NAT[id])out.push(`<circle class="orbp orbp-${id}" cx="${cx}" cy="${cy}" r="${f(R.ringIn-44)}" stroke="${id==='NodoN'?'#7799bb':'#bb8f77'}" stroke-dasharray="3,4"/>`)});
     Object.keys(GEO).forEach(id=>{const pl=PL_TMPL.find(x=>x.id===id);if(!pl||!NAT[id])return;const b=NAT[id].deg,P=GEO[id].pts;let dd='';P.forEach(([dl,d],j)=>{const [x,y]=xy(b+dl,gR(d));dd+=(j?'L':'M')+f(x)+' '+f(y)});out.push(`<path class="orbp orbp-${id}" d="${dd}" stroke="${pl.col}"/>`)});}
   PL_TMPL.forEach(pl=>{
     if(GEO&&GEO[pl.id])return;const r=rOf(pl);
@@ -585,7 +586,7 @@ function buildZodiacWheelSVG(opts){
 
   out.push(...DLB);
   out.push('</svg>');
-  try{ if(typeof window!=='undefined') window.__ZWG={ mode, cx, cy, ASC, xy, gR:(typeof gR==='function'?gR:null), base:Object.fromEntries(Object.keys(NAT).map(k=>[k,NAT[k].deg])),
+  try{ if(typeof window!=='undefined') window.__ZWG={ mode, cx, cy, ASC, xy, moonR:0.075*R.disk, nodeR:R.ringIn-44, gR:(typeof gR==='function'?gR:null), base:Object.fromEntries(Object.keys(NAT).map(k=>[k,NAT[k].deg])),
     R:{signOut:R.signOut,signIn:R.signIn,nakOut:R.nakOut,nakIn:R.nakIn,houseOut:R.houseOut,houseIn:R.houseIn,disk:R.disk,ringIn:R.ringIn},
     casas: CASAS||null,
     posNatal:(function(){const o={};
