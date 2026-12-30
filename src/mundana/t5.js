@@ -1,0 +1,32 @@
+// Aspectos entre lentos: tema do par (n) + coletivo (c) + individual (i) + além das manchetes (o)
+window.__PA={
+"Jupiter|Saturno":{n:"crescer × estruturar",c:"O ciclo que marca as grandes viradas econômicas e políticas: o que expande e o que limita fazem um novo acordo.",i:"Hora de equilibrar ambição e realismo: sonhar grande e construir passo a passo.",o:"Os ciclos de Júpiter e Saturno costumam coincidir com trocas de comando que já vinham sendo preparadas."},
+"Jupiter|Urano":{n:"crescer × romper",c:"Surpresas, inovações e saltos repentinos: tecnologia, mercados e ideias novas disparam.",i:"Oportunidades inesperadas e vontade de liberdade. Bom para arriscar com consciência.",o:"Euforias tecnológicas e financeiras costumam enriquecer primeiro quem sabia antes."},
+"Jupiter|Netuno":{n:"crescer × sonhar",c:"Fé, idealismo, espiritualidade e também bolhas e ilusões coletivas.",i:"Inspiração e compaixão em alta; confira os fatos antes de apostar.",o:"Quando todos querem acreditar, crescem a esperança e os vendedores de esperança."},
+"Jupiter|Plutao":{n:"crescer × poder",c:"Concentração de poder e riqueza, grandes investimentos e ambições de longo alcance.",i:"Ambição forte e capacidade de transformar; cuidado com excessos.",o:"Grandes fortunas e grandes estruturas de poder costumam se formar nesses encontros."},
+"Jupiter|NodoN":{n:"crescer × destino",c:"A expansão encontra o eixo do destino: tendências coletivas ganham impulso.",i:"Oportunidades alinhadas com o seu caminho; preste atenção nos convites.",o:"O que parece sorte coletiva às vezes é direção escolhida por poucos."},
+"Jupiter|Quiron":{n:"crescer × curar",c:"Avanços em saúde, ensino e cura de feridas coletivas.",i:"Cura através do aprendizado e da fé; bom para terapias e mestres.",o:"A cura também tem mercado, e o mercado escolhe o que cura."},
+"Saturno|Urano":{n:"velho × novo",c:"O choque entre ordem e mudança: crises de sistema, reformas forçadas, polarização.",i:"Tensão entre segurança e liberdade; a saída é mudar com estrutura.",o:"Crises entre o velho e o novo são o momento em que se decide quem escreve as próximas regras."},
+"Saturno|Netuno":{n:"real × ideal",c:"Sonhos testados pela realidade: desilusões, crises de instituições e de fé, ou ideais que ganham forma.",i:"Hora de dar forma ao que você sonha, ou de desfazer uma ilusão.",o:"Quando o ideal coletivo desmorona, abre-se espaço para um novo ideal pronto para ser vendido."},
+"Saturno|Plutao":{n:"estrutura × poder",c:"Reestruturação profunda: crises duras, fins de era, concentração de controle.",i:"Pressão para transformar estruturas da vida; o que é frágil cai.",o:"Os encontros de Saturno e Plutão costumam marcar o desenho de controles que duram décadas."},
+"Saturno|NodoN":{n:"dever × destino",c:"O destino coletivo pede responsabilidade e limites.",i:"Seu caminho pede compromisso e maturidade agora.",o:"O chamado à ordem pesa mais sobre quem tem menos."},
+"Saturno|Quiron":{n:"limite × ferida",c:"Feridas coletivas ligadas a autoridade e escassez vêm à tona para serem trabalhadas.",i:"Cura pela disciplina e pela aceitação dos próprios limites.",o:"Sofrimento estrutural nunca é só pessoal."},
+"Urano|Netuno":{n:"romper × dissolver",c:"Mudanças de consciência coletiva, novas espiritualidades e tecnologias que mexem com a percepção.",i:"Despertares e intuições; o mundo interno muda de forma.",o:"Quando a percepção coletiva muda, a disputa é por quem vai nomear o novo."},
+"Urano|Plutao":{n:"revolução × transformação",c:"Revoluções, rupturas radicais e transformações profundas do sistema.",i:"Mudanças radicais e libertação de padrões antigos.",o:"Revoluções de superfície às vezes servem a transformações de fundo que ninguém votou."},
+"Urano|NodoN":{n:"ruptura × destino",c:"O destino coletivo dá guinadas inesperadas.",i:"Mudança de rumo repentina que acaba sendo seu caminho.",o:"Guinadas súbitas raramente são tão súbitas para quem as planejou."},
+"Urano|Quiron":{n:"ruptura × cura",c:"Curas inovadoras e feridas coletivas que se rompem de vez.",i:"Libertação de uma dor antiga por um caminho inesperado.",o:"Nem toda inovação em cura é para todos."},
+"Netuno|Plutao":{n:"sonho × poder",c:"O ciclo mais longo: muda o imaginário de uma civilização inteira.",i:"Transformações espirituais profundas, que se sentem mais do que se explicam.",o:"Quem molda o imaginário de uma época molda o que essa época acha possível."},
+"Netuno|NodoN":{n:"sonho × destino",c:"O destino coletivo passa por fé, arte e ilusão.",i:"Seu caminho pede intuição e entrega, com os pés no chão.",o:"Ilusões coletivas também são caminhos, e alguém sempre os conduz."},
+"Netuno|Quiron":{n:"sonho × ferida",c:"Compaixão coletiva e feridas espirituais em evidência.",i:"Cura pela arte, pela fé e pela empatia.",o:"Sofrimento coletivo também é usado como narrativa."},
+"Plutao|NodoN":{n:"poder × destino",c:"O destino coletivo atravessa crises de poder e transformação.",i:"Seu caminho exige transformação profunda.",o:"Quando o destino passa pelo poder, a história é escrita pelos que controlam a crise."},
+"Plutao|Quiron":{n:"poder × ferida",c:"Feridas coletivas profundas vêm à tona para serem transformadas.",i:"Cura que passa por encarar o que dói de verdade.",o:"Traumas coletivos moldam gerações, e quem os administra molda o futuro."},
+"NodoN|Quiron":{n:"destino × ferida",c:"O destino coletivo passa pela cura de feridas antigas.",i:"Seu caminho passa por curar uma dor antiga.",o:""}
+};
+// sentido de cada família de aspecto
+window.__PAF={conj:{n:"Fusão",t:"Os dois agem juntos e começa um ciclo novo: o tema do par nasce ou recomeça."},
+ trine:{n:"Fluxo",t:"Os dois se ajudam: o tema avança com facilidade. Aproveite, porque fluxo não dura para sempre."},
+ sext:{n:"Oportunidade",t:"Uma porta se abre entre os dois: o tema anda se você fizer a sua parte."},
+ sq:{n:"Atrito",t:"Os dois puxam para lados diferentes: o tema exige escolha, ajuste e ação."},
+ opp:{n:"Espelho",t:"Os dois ficam frente a frente: o tema chega pelo outro, pelo conflito ou pela necessidade de equilíbrio."}};
+// função curta de cada planeta (para aspectos que envolvem pessoais)
+window.__PF={Sol:"identidade e vontade",Lua:"emoções e necessidades",Mercurio:"mente e comunicação",Venus:"afeto, prazer e valor",Marte:"ação e desejo",Jupiter:"crescimento e fé",Saturno:"limites e responsabilidade",Urano:"mudança e liberdade",Netuno:"sonho e sensibilidade",Plutao:"poder e transformação",NodoN:"destino e direção",Quiron:"ferida e cura"};
