@@ -275,15 +275,20 @@ function buildZodiacWheelSVG(opts){
   // ── 4) PLANETS — spheres on orbits ──
   const SC=1.45;
   function orbR(idx){return ORBIT_R[idx]*R.disk;}
+  const GEO=opts.geo||null;
+  function gR(d){const x=(Math.log10(Math.max(d,.2))+0.62)/2.34;return (0.13+0.73*Math.max(0,Math.min(1,x)))*R.disk}
+  function rOf(pl){if(GEO&&GEO[pl.id])return gR(GEO[pl.id].d);if(GEO&&pl.id==='Lua')return 0.075*R.disk;if(GEO&&pl.id==='Quiron')return gR(13.7);return orbR(pl.orbitIdx)}
+  if(GEO){out.push(`<style>.orbp{fill:none;stroke-width:.6;stroke-opacity:.28;transition:stroke-opacity .25s,stroke-width .25s}svg[data-sel]:not([data-sel=""]) .orbp{stroke-opacity:.1}${PL_TMPL.map(pl=>`svg[data-sel="${pl.id}"] .orbp-${pl.id}{stroke-opacity:.95;stroke-width:1.5}`).join('')}</style>`);
+    Object.keys(GEO).forEach(id=>{const pl=PL_TMPL.find(x=>x.id===id);if(!pl||!NAT[id])return;const b=NAT[id].deg,P=GEO[id].pts;let dd='';P.forEach(([dl,d],j)=>{const [x,y]=xy(b+dl,gR(d));dd+=(j?'L':'M')+f(x)+' '+f(y)});out.push(`<path class="orbp orbp-${id}" d="${dd}" stroke="${pl.col}"/>`)});}
   PL_TMPL.forEach(pl=>{
-    const r=orbR(pl.orbitIdx);
-    out.push(`<circle cx="${cx}" cy="${cy}" r="${f(r)}" fill="none" stroke="rgba(170,175,225,.30)" stroke-width="0.7"/>`);
+    if(GEO&&GEO[pl.id])return;const r=rOf(pl);
+    out.push(GEO?`<circle class="orbp orbp-${pl.id}" cx="${cx}" cy="${cy}" r="${f(r)}" stroke="${pl.col}"/>`:`<circle cx="${cx}" cy="${cy}" r="${f(r)}" fill="none" stroke="rgba(170,175,225,.30)" stroke-width="0.7"/>`);
   });
   let placed=[{x:cx,y:cy,s:R.earth+4}];
   const order=[...PL_TMPL].sort((a,b)=>NAT[a.id].deg-NAT[b.id].deg);
   const ppos={};
   order.forEach(pl=>{
-    const r=orbR(pl.orbitIdx);let [px,py]=xy(NAT[pl.id].deg,r);const s=pl.size*SC;
+    const r=rOf(pl);let [px,py]=xy(NAT[pl.id].deg,r);const s=pl.size*SC;
     for(let it=0;it<40;it++){let clash=false;for(const p of placed){const dx=px-p.x,dy=py-p.y,d=Math.hypot(dx,dy),min=s+p.s+5;if(d<min){clash=true;const rx=px-cx,ry=py-cy,rl=Math.hypot(rx,ry)||1,tx=-ry/rl,ty=rx/rl,dot=dx*tx+dy*ty,sg=dot>=0?1:-1,push=(min-d)*.6+.5;px+=tx*sg*push;py+=ty*sg*push;}}{const a=Math.atan2(py-cy,px-cx);px=cx+r*Math.cos(a);py=cy+r*Math.sin(a)}if(!clash)break;}
     placed.push({x:px,y:py,s});ppos[pl.id]={x:px,y:py,s};
   });
@@ -305,7 +310,7 @@ function buildZodiacWheelSVG(opts){
     out.push(`<g><text x="${f(dx)}" y="${f(dy)}" font-size="11" fill="${pl.col}" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="monospace" stroke="#03040c" stroke-width="2.4" paint-order="stroke">${Math.floor(((deg%360)+360)%360%30)}°</text></g>`);
   });
   PL_TMPL.forEach(pl=>{
-    const r=orbR(pl.orbitIdx);if(r<26)return;
+    const r=rOf(pl);if(r<26)return;
     const deg=NAT[pl.id].deg;
     // nomes removidos: identificação por toque (ficha do planeta)
   });
@@ -580,7 +585,7 @@ function buildZodiacWheelSVG(opts){
 
   out.push(...DLB);
   out.push('</svg>');
-  try{ if(typeof window!=='undefined') window.__ZWG={ mode, cx, cy, ASC,
+  try{ if(typeof window!=='undefined') window.__ZWG={ mode, cx, cy, ASC, xy, gR:(typeof gR==='function'?gR:null), base:Object.fromEntries(Object.keys(NAT).map(k=>[k,NAT[k].deg])),
     R:{signOut:R.signOut,signIn:R.signIn,nakOut:R.nakOut,nakIn:R.nakIn,houseOut:R.houseOut,houseIn:R.houseIn,disk:R.disk,ringIn:R.ringIn},
     casas: CASAS||null,
     posNatal:(function(){const o={};
