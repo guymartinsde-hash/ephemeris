@@ -284,13 +284,13 @@ function buildZodiacWheelSVG(opts){
   const ppos={};
   order.forEach(pl=>{
     const r=orbR(pl.orbitIdx);let [px,py]=xy(NAT[pl.id].deg,r);const s=pl.size*SC;
-    for(let it=0;it<14;it++){let clash=false;for(const p of placed){const dx=px-p.x,dy=py-p.y,d=Math.hypot(dx,dy),min=s+p.s+5;if(d<min){clash=true;const push=(min-d)*.6,nx=d>0?dx/d:1,ny=d>0?dy/d:0;px+=nx*push;py+=ny*push;}}if(!clash)break;}
+    for(let it=0;it<40;it++){let clash=false;for(const p of placed){const dx=px-p.x,dy=py-p.y,d=Math.hypot(dx,dy),min=s+p.s+5;if(d<min){clash=true;const rx=px-cx,ry=py-cy,rl=Math.hypot(rx,ry)||1,tx=-ry/rl,ty=rx/rl,dot=dx*tx+dy*ty,sg=dot>=0?1:-1,push=(min-d)*.6+.5;px+=tx*sg*push;py+=ty*sg*push;}}{const a=Math.atan2(py-cy,px-cx);px=cx+r*Math.cos(a);py=cy+r*Math.sin(a)}if(!clash)break;}
     placed.push({x:px,y:py,s});ppos[pl.id]={x:px,y:py,s};
   });
-  const PT=opts.ptag||{},PTN={caz:'cazimi',comb:'combusto',opo:'oposição'},PTC={caz:'#ffd75a',comb:'#ff8a4a',opo:'#9fd0ff'};
+  const DLB=[];const PT=opts.ptag||{},PTN={caz:'cazimi',comb:'combusto',opo:'oposição'},PTC={caz:'#ffd75a',comb:'#ff8a4a',opo:'#9fd0ff'};
   Object.keys(PT).forEach(id=>{const p=ppos[id];if(!p)return;const c=PTC[PT[id]];out.push(PT[id]==='caz'?`<circle cx="${f(p.x)}" cy="${f(p.y)}" r="${f(p.s+4)}" fill="none" stroke="${c}" stroke-width="1.6"><animate attributeName="stroke-opacity" values=".5;1;.5" dur="2.4s" repeatCount="indefinite"/></circle><circle cx="${f(p.x)}" cy="${f(p.y)}" r="${f(p.s+7)}" fill="none" stroke="${c}" stroke-opacity=".35" stroke-width="0.8"/>`:PT[id]==='comb'?`<circle cx="${f(p.x)}" cy="${f(p.y)}" r="${f(p.s+4)}" fill="none" stroke="${c}" stroke-width="1.2" stroke-dasharray="2,2.5" stroke-opacity=".9"/>`:`<circle cx="${f(p.x)}" cy="${f(p.y)}" r="${f(p.s+5)}" fill="none" stroke="${c}" stroke-width="1" stroke-opacity=".8"/>`)});
   const DSH=opts.dist?['Mercurio','Venus','Sol','Marte','Jupiter','Saturno']:[];
-  [...new Set([...DSH,...Object.keys(PT)])].forEach(id=>{const p=ppos[id];if(!p)return;const dv=opts.dist&&opts.dist[id]!=null?opts.dist[id].toFixed(opts.dist[id]<10?2:1).replace('.',',')+' UA':'',tg=PT[id]?PTN[PT[id]]:'';const t=[dv,tg].filter(Boolean).join(' · ');if(!t)return;out.push(`<g class="dist"><text x="${f(p.x)}" y="${f(p.y+p.s+15)}" font-size="8.5" fill="#e8dcb8" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="Inter,system-ui,sans-serif" stroke="#03040c" stroke-width="2.6" paint-order="stroke">${t}</text></g>`)});
+  [...new Set([...DSH,...Object.keys(PT)])].forEach(id=>{const p=ppos[id];if(!p)return;const dv=opts.dist&&opts.dist[id]!=null?opts.dist[id].toFixed(opts.dist[id]<10?2:1).replace('.',',')+' UA':'',tg=PT[id]?PTN[PT[id]]:'';const t=[dv,tg].filter(Boolean).join(' · ');if(!t)return;DLB.push(`<g class="dist"><text x="${f(p.x)}" y="${f(p.y+p.s+15)}" font-size="8.5" fill="#e8dcb8" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="Inter,system-ui,sans-serif" stroke="#03040c" stroke-width="2.6" paint-order="stroke">${t}</text></g>`)});
   function curvedLabel(label,r,centerDeg,col,fs){
     const [lx,ly]=xy(centerDeg,r);
     return txt(lx,ly,label,{fs,fill:col,w:600,rot:tanRot(centerDeg),op:.85,fam:'Georgia, serif'});
@@ -578,6 +578,7 @@ function buildZodiacWheelSVG(opts){
     out.push(txt(cx,cy+R.earth+22,opts.dateLabel,{fs:10,fill:'#e8d9b0',w:700}));
   }
 
+  out.push(...DLB);
   out.push('</svg>');
   try{ if(typeof window!=='undefined') window.__ZWG={ mode, cx, cy, ASC,
     R:{signOut:R.signOut,signIn:R.signIn,nakOut:R.nakOut,nakIn:R.nakIn,houseOut:R.houseOut,houseIn:R.houseIn,disk:R.disk,ringIn:R.ringIn},
