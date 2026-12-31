@@ -291,7 +291,7 @@ const lzCSS=`
 .lz-c.dv{padding:3px 3px 5px}.lz-c.dv img{width:100%;border-radius:9px;object-fit:cover}.lz-c.dv b{color:#efe6d2}
 .lz-c.dim{opacity:.18;transform:scale(.94)}.lz-c.now{box-shadow:0 0 0 2px #fff,0 0 0 4px #c9a24a}
 .lz-c.abh{background:#f7f5fc;border-style:dashed;border-color:#c9c1e4;justify-content:center}.lz-c.abh .lz-s{font-size:20px;color:#8b80b8}.lz-c.abh b{color:#8b80b8}
-.lz-rg{position:absolute;top:0;left:50%;transform:translate(-50%,-55%);background:#cfc6ea;color:#2a2440;font:600 9px/1.5 Inter,system-ui,sans-serif;padding:0 6px;border-radius:999px;white-space:nowrap;box-shadow:0 0 0 1.5px #f4f1ea;pointer-events:none;z-index:1}.lz-c.dim .lz-rg{opacity:.6}@media(min-width:700px){.lz-rg{font-size:10.5px}}
+.lz-rg{position:absolute;top:0;left:50%;transform:translate(-50%,-55%);background:#cfc6ea;color:#2a2440;font:600 8.1px/1.5 Inter,system-ui,sans-serif;padding:0 5.4px;border-radius:999px;white-space:nowrap;box-shadow:0 0 0 1.5px #f4f1ea;pointer-events:none;z-index:1}.lz-c.dim .lz-rg{opacity:.6}@media(min-width:700px){.lz-rg{font-size:9.5px}}
 .lz-b{position:absolute;top:3px;right:5px;font-style:normal;font:700 12px Inter,sans-serif}
 .lz-y{position:absolute;left:0;right:0;bottom:19px;font-style:normal;font:600 9px Inter,sans-serif;color:#8a6c3a;text-align:center;white-space:nowrap;overflow:hidden}
 .lz-c:has(.lz-y) img{width:46%;margin-bottom:10px}
