@@ -178,7 +178,7 @@ function lensCell(v){const L=window.__LENS||{};
   else if(LENS==='yoni'){const [y,s]=yoniOf(v);st='background:#fbf8f1;border-color:#e2d6bd';bd=y?`<i class="lz-y">${esc(y[2])} ${s==='m'?'♂':'♀'}</i>`:'';key='y:'+(y?y[0]:'')}
   else if(LENS==='acao'){const d=L.DI.find(x=>x[0]===L.D[v]);st=`background:${lighten(d[3],22)};border-color:${d[3]}`;bd=`<i class="lz-b" style="color:${d[3]}">${L.OI[L.O[v]].g}</i>`;key='d:'+L.D[v]+' a:'+L.O[v]+' '+INTN.filter(n=>n[3].includes(n[2]==='d'?L.D[v]:L.O[v])).map(n=>'i:'+n[0]).join(' ')}
   const dim=LF&&!(' '+key+' ').includes(' '+LF+' ');
-  return `<button type="button" class="lz-c${LENS==='div'?' dv':''}${dim?' dim':''}${v===moonNak()?' now':''}${natIdx().includes(v)?' me':''}" data-i="${v}" style="${st}">${bd}<img src="${img}" alt="" loading="lazy" decoding="async"><b>${esc(NAK27[v])}</b></button>`}
+  return `<button type="button" class="lz-c${LENS==='div'?' dv':''}${dim?' dim':''}${v===moonNak()?' now':''}${natIdx().includes(v)?' me':''}" data-i="${v}" style="${st}"><span class="lz-rg">${['Ketu','Vênus','Sol','Lua','Marte','Rahu','Júpiter','Saturno','Mercúrio'][v%9]}</span>${bd}<img src="${img}" alt="" loading="lazy" decoding="async"><b>${esc(NAK27[v])}</b></button>`}
 function lensLegend(){const L=window.__LENS||{},cnt=(arr,k)=>arr.filter(x=>x===k).length,b=(k,lab,c,n,sym)=>`<button type="button" data-lf="${k}" class="${LF===k?'on':''}" style="--lc:${c}">${sym?`<i>${sym}</i>`:'<s></s>'}${esc(lab)}<small>${n}</small></button>`,row=(t,x)=>`<div class="lz-lr"><span>${t}</span>${x}</div>`;
   if(LENS==='onda')return row('Onda',(L.CICLOS||[]).map((c,k)=>b('o:'+k,c.n,OW[k][1],k===3?6:7)).join(''));
   if(LENS==='gana'){let m=`<div class="lz-mx"><div class="c0"><small>Guna →</small><small>Gana ↓</small></div>${['S','R','T'].map(u=>`<button type="button" data-lf="u:${u}" class="hu${LF==='u:'+u?' on':''}" style="--lc:${GUNI[u].c};--lb:${GUNI[u].bg}"><i>${GUNI[u].g}</i><b>${GUNI[u].n}</b><small>${GUNI[u].pt}</small></button>`).join('')}`;
@@ -281,7 +281,7 @@ const lzCSS=`
 .lz-lr button{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;border:1px solid #e2d8c2;background:#fff;border-radius:999px;padding:5px 9px;font:600 12px Inter,sans-serif;color:#3a3224;cursor:pointer}
 .lz-lr button s{width:10px;height:10px;border-radius:50%;background:var(--lc)}.lz-lr button i{font-style:normal;color:var(--lc)}.lz-lr button small{color:#9a8f78;font-weight:500}
 .lz-lr button.on{background:var(--lc);border-color:var(--lc);color:#fff}.lz-lr button.on small,.lz-lr button.on i{color:#fff}.lz-lr button.on s{background:#fff}
-.lz-g{display:grid;grid-template-columns:52px repeat(4,minmax(0,1fr));gap:5px}
+.lz-g{display:grid;grid-template-columns:52px repeat(4,minmax(0,1fr));gap:9px 5px}
 .lz-hc{}.lz-h{border:0;border-bottom:3px solid var(--os);background:none;padding:2px 2px 5px;font:600 11.5px/1.15 'Crimson Pro',Georgia,serif;color:#2b2416;text-align:left;cursor:pointer;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .lz-h small{display:block;font:700 9.5px Inter,sans-serif;color:var(--os)}
 .lz-r{border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;min-width:0}
@@ -291,6 +291,7 @@ const lzCSS=`
 .lz-c.dv{padding:3px 3px 5px}.lz-c.dv img{width:100%;border-radius:9px;object-fit:cover}.lz-c.dv b{color:#efe6d2}
 .lz-c.dim{opacity:.18;transform:scale(.94)}.lz-c.now{box-shadow:0 0 0 2px #fff,0 0 0 4px #c9a24a}
 .lz-c.abh{background:#f7f5fc;border-style:dashed;border-color:#c9c1e4;justify-content:center}.lz-c.abh .lz-s{font-size:20px;color:#8b80b8}.lz-c.abh b{color:#8b80b8}
+.lz-rg{position:absolute;top:0;left:50%;transform:translate(-50%,-55%);background:#cfc6ea;color:#2a2440;font:600 9px/1.5 Inter,system-ui,sans-serif;padding:0 6px;border-radius:999px;white-space:nowrap;box-shadow:0 0 0 1.5px #f4f1ea;pointer-events:none;z-index:1}.lz-c.dim .lz-rg{opacity:.6}@media(min-width:700px){.lz-rg{font-size:10.5px}}
 .lz-b{position:absolute;top:3px;right:5px;font-style:normal;font:700 12px Inter,sans-serif}
 .lz-y{position:absolute;left:0;right:0;bottom:19px;font-style:normal;font:600 9px Inter,sans-serif;color:#8a6c3a;text-align:center;white-space:nowrap;overflow:hidden}
 .lz-c:has(.lz-y) img{width:46%;margin-bottom:10px}
