@@ -158,6 +158,28 @@ function orbPlay(){if(OPLAY){cancelAnimationFrame(OPLAY);OPLAY=null;if(Math.abs(
   OPLAY=requestAnimationFrame(step);renderOrbv()}
 document.addEventListener('click',e=>{const b=e.target.closest('#orbv button');if(!b)return;if(b.dataset.otg){OOPEN=!OOPEN;try{localStorage.setItem('mm.oopen',OOPEN?'1':'0')}catch(x){}return renderOrbv()}if(b.dataset.ov)return orbSel(b.dataset.ov);if(b.dataset.op)return orbPlay();if(b.dataset.oall){const was=!!OPLAY;orbStop();if(b.dataset.oall==='1'){OBODIES.forEach(x=>OSEL.add(x[0]));if(!was){OT=0;OSPD=Math.min(...[...OSEL].map(x=>ODEF[x]||30))}}else{OSEL.clear();OT=0}ORBSEL=OSEL.size?[...OSEL][OSEL.size-1]:null;renderOrbv();selOverlay();if(was&&OSEL.size)orbPlay();return}if(b.dataset.olin){OLIN=b.dataset.olin;try{localStorage.setItem('mm.olin',OLIN)}catch(x){}document.querySelectorAll('#orbv [data-olin]').forEach(x=>x.classList.toggle('on',x===b));selOverlay();return}if(b.dataset.oclr){OSEL.clear();ORBSEL=null;orbStop();OT=0;renderOrbv();selOverlay();return}if(b.dataset.osp){OSPD=+b.dataset.osp;document.querySelectorAll('#orbv [data-osp]').forEach(x=>x.classList.toggle('on',x===b))}});
 
+
+/* chips da lista: dignidade, estrela própria, fase solar, estacionário, gandanta, vargottama */
+const DGN_S={EX:'exaltado',DOM:'domicílio',AM:'amigo',INI:'inimigo',DEB:'debilitado'},DGN_T={EX:'exaltado',DOM:'domicílio',AM:'triplicidade',INI:'exílio',DEB:'queda'};
+const NKLORD=['NodoS','Venus','Sol','Lua','Marte','NodoN','Jupiter','Saturno','Mercurio'];
+const STV={Mercurio:.12,Venus:.08,Marte:.05,Jupiter:.015,Saturno:.008,Urano:.004,Netuno:.0025,Plutao:.002,Quiron:.004};
+
+function PLX(){const sid=A!=='tropical';return `<details class="plx"><summary>ⓘ o que significam as etiquetas</summary><div>
+<p><em class="phz dgz dgz-EX">▲▲▲ exaltado</em><em class="phz dgz dgz-DOM">▲▲ domicílio</em><em class="phz dgz dgz-AM">▲ ${sid?'amigo':'triplicidade'}</em><em class="phz dgz dgz-INI">▼ ${sid?'inimigo':'exílio'}</em><em class="phz dgz dgz-DEB">▼▼ ${sid?'debilitado':'queda'}</em> <b>Dignidade</b>: quanto o signo ajuda ou atrapalha o planeta. Quanto mais dourado, mais à vontade; quanto mais apagado, mais travado.</p>
+${sid?`<p><em class="phz phz-own">★ estrela própria</em> O planeta está num nakshatra que ele mesmo rege: age puro, sem filtro de outro dono.</p>`:''}
+<p><em class="phz phz-caz">cazimi</em> No coração do Sol (menos de 17'): coroado, força máxima. <em class="phz phz-comb">combusto</em> Perto demais do Sol: ofuscado, age por trás do ego. <em class="phz phz-opo">oposição</em> Do lado oposto ao Sol: mais perto da Terra e no auge do brilho.</p>
+<p><em class="phz phz-st">◉ estacionário</em> Quase parado no céu, virando de direção (entrando ou saindo do retrógrado). Um dos momentos mais intensos do planeta: a energia se concentra num grau só.</p>
+${sid?`<p><em class="phz phz-gd">⟳ gandanta</em> Nó entre um signo de água e um de fogo (fim de Câncer, Escorpião ou Peixes; início de Leão, Sagitário ou Áries). Zona de passagem: crise que transforma, o fim de um ciclo emocional e o começo de um impulso novo.</p>
+<p><em class="phz phz-vg">◈ vargottama</em> Mesmo signo no mapa principal e no navamsha (D9): o planeta fala a mesma língua por fora e por dentro. Força e coerência.</p>`:''}</div></details>`}
+
+function listChips(k,i){const {d,N}=SCX,l=d[k][i],c=sgOf(l),out=[],sid=A!=='tropical';
+  try{const g=dig(k,c);if(g&&g!=='NEU')out.push(`<em class="phz dgz dgz-${g}">${DGA[g]} ${(sid?DGN_S:DGN_T)[g]}</em>`)}catch(e){}
+  if(sid){const nk=nkOf(l);if(NKLORD[nk%9]===k)out.push(`<em class="phz phz-own">★ estrela própria</em>`)}
+  const ph=phaseOf(k,i);if(ph)ph.tags.filter(x=>x[0]==='caz'||x[0]==='comb'||x[0]==='opo').forEach(([cc,n])=>out.push(`<em class="phz phz-${cc}">${n}</em>`));
+  if(STV[k]&&i>0&&i<N-1){const v=Math.abs(((d[k][i+1]-d[k][i-1])%360+540)%360-180)/2;if(v<STV[k])out.push(`<em class="phz phz-st">◉ estacionário</em>`)}
+  if(sid){const p=((l%360)+360)%360,w=p%120;if(w>=116.6667||w<3.3333)out.push(`<em class="phz phz-gd">⟳ gandanta</em>`);const nav=Math.floor(p/(10/3))%12;if(nav===c)out.push(`<em class="phz phz-vg">◈ vargottama</em>`)}
+  return out.length?`<span class="phs">${out.join('')}</span>`:''}
+
 function zwPlanets(d,i,N){const o={};SKEYS.concat(['Lilith']).forEach(k=>{if(d[k])o[k]={deg:nrm(d[k][i]),rx:skyIsRx(d[k],i,N,k)}});return o}
 function setVB(){const z=$('zw'),s=z.querySelector('svg');if(s&&VB)s.setAttribute('viewBox',`${VB.x.toFixed(1)} ${VB.y.toFixed(1)} ${VB.w.toFixed(1)} ${VB.w.toFixed(1)}`);if(VB&&VB0)z.style.touchAction=VB.w<VB0.w*.98?'none':'pan-y'}
 function clampVB(){VB.w=Math.max(260,Math.min(VB0.w,VB.w));const mx=VB0.x+VB0.w-VB.w,my=VB0.y+VB0.w-VB.w;VB.x=Math.max(VB0.x,Math.min(mx,VB.x));VB.y=Math.max(VB0.y,Math.min(my,VB.y))}
@@ -245,7 +267,7 @@ async function drawSky(){const B=$('skb');if(!B.innerHTML)B.innerHTML='<div clas
   h+=`<section class="sk-card"><h4>Lua do dia</h4><div class="moon"><span>${moonIc(ph)}</span><div><b>Lua ${moonName(ph)}</b> em ${SG[sgOf(L)]} · ${NK[nkOf(L)]}<br><small>${MOONTX[mi]}</small></div></div></section>`;
   h+=`<section class="sk-card rtc" id="rtc"><div class="rt-h"><h4 id="rtt">Ritmo</h4><div class="rt-tabs">${Object.keys(RTP).map(p=>`<button data-rt="${p}" class="${RTK===p?'on':''}">${RTP[p][6]}</button>`).join('')}</div></div><div class="rt-w" id="rtw"><div class="msg">calculando…</div></div><div class="rt-x" id="rtx"></div></section>`;
   h+=listHTML();
-  h+=`<section class="sk-card"><h4>Onde está cada planeta</h4><div class="pl">${SKEYS.filter(k=>d[k]).map(k=>{const l=d[k][i],c=sgOf(l);return `<button class="pr" data-k="${k}"><span class="pn"><i style="color:${PCOL[k]}">${PN[k][0]}</i> ${PN[k][1]}</span><span class="ps"><img src="${(window.KG_GLYPH||{})[SK[c]]||''}" alt="" style="background:${ELC[c%4]}">${SG[c]} ${gm(l)}</span><span class="pk">${NK[nkOf(l)]}${skyIsRx(d[k],i,N,k)?' <b>℞</b>':''}</span>${(()=>{const c=phaseChips(k,i,true).replace(/<em class="phz phz-rx">[^<]*<\/em>/,'');return c?`<span class="phs">${c}</span>`:''})()}</button>`}).join('')}</div></section>`;
+  h+=`<section class="sk-card"><h4>Onde está cada planeta</h4><div class="pl">${SKEYS.filter(k=>d[k]).map(k=>{const l=d[k][i],c=sgOf(l);return `<button class="pr" data-k="${k}"><span class="pn"><i style="color:${PCOL[k]}">${PN[k][0]}</i> ${PN[k][1]}</span><span class="ps"><img src="${(window.KG_GLYPH||{})[SK[c]]||''}" alt="" style="background:${ELC[c%4]}">${SG[c]} ${gm(l)}</span><span class="pk">${NK[nkOf(l)]}${skyIsRx(d[k],i,N,k)?' <b>℞</b>':''}</span>${listChips(k,i)}</button>`}).join('')}</div>${PLX()}</section>`;
   h+='</div>';B.innerHTML=h;wireAI(B);drawRitmo();{const dr=$('dayr');if(dr)wireDeep(dr)}
   const keep=SSEL;try{await loadZW()}catch(e){$('zw').innerHTML='<div class="msg">Não consegui abrir a roda.</div>';return}
   if(!VB)VB={...VB0};$('zw').innerHTML=buildZodiacWheelSVG({mode:'today',planets:zwPlanets(d,i,N),title:'',subtitle:'',dateLabel:null,...orbOpts(i)});const sv=$('zw').querySelector('svg');sv.removeAttribute('width');sv.removeAttribute('height');setVB();buildMini();
@@ -273,14 +295,47 @@ function durTxt(x){const ds=x.w1-x.w0+1,a=x.w0===0?'vem de '+(SY-1):dt(SY,x.w0),
   if(x.tier===2&&ds<=4){const left=x.w1-SD;return left<=0?'passa hoje':left===1?'passa amanhã':'passa em '+left+' dias'}
   return `${x.w0===0&&x.w1===x.N-1?'ativo o ano inteiro':x.w0===0?a+' · '+b:dt(SY,x.w0)+' '+(x.w1===x.N-1?'→ '+b:'a '+dt(SY,x.w1))}${x.ex!=null&&x.ex!==SD?' · auge '+dt(SY,x.ex):x.orb<0.5?' · no auge agora':''}`}
 function drDeep(x,j){return (()=>{if(!AI){const xi={a:x.a,b:x.b,t:x.t,L:x.L,i:x.ex!=null?x.ex:SD,noex:x.ex==null},inf=aspCtx(xi,SCX.d,SY,`Neste dia (${dt(SY,SD)}): orbe ${x.orb.toFixed(1)}°, ${x.orb<0.5?'exato':x.ap?'chegando':'saindo'}; ativo de ${dt(SY,x.w0)} a ${dt(SY,x.w1)}.`);return extBtns('aspect',inf.ctxT,inf.heavy)}const xi={a:x.a,b:x.b,t:x.t,L:x.L,i:x.ex!=null?x.ex:SD,noex:x.ex==null},mt=`Neste dia (${dt(SY,SD)}): orbe ${x.orb.toFixed(1)}°, ${x.orb<0.5?'exato':x.ap?'chegando':'saindo'}; ativo de ${dt(SY,x.w0)}${x.w0===0?' (ou antes)':''} a ${dt(SY,x.w1)}${x.w1===x.N-1?' (ou depois)':''}.`,inf=aspCtx(xi,SCX.d,SY,mt);return deepBox(inf.key,'aspect',inf.ctxT,inf.heavy)})()}
+
+/* ── linha do tempo do trânsito: começo, auges, hoje, fim, força ── */
+const TLC={};
+const dtY=(y,i)=>{const d=dOf(y,i);return d.getUTCDate()+' '+MON[d.getUTCMonth()]+' '+String(d.getUTCFullYear()).slice(2)};
+async function tlData(x){const key=x.a+'|'+x.b+'|'+x.t+'|'+SY+'|'+SD;if(TLC[key])return TLC[key];
+  const ang=AT.find(z=>z[0]===x.t)[1],lim=ORB[x.t],Y0=SY-3,Y1=SY+3,AA=[],BB=[],YI=[];
+  for(let y=Y0;y<=Y1;y++){let r=null;try{r=await load(y,A)}catch(e){}if(!r||!r.d||!r.d[x.a]||!r.d[x.b]){if(y<SY){AA.length=0;BB.length=0;YI.length=0;continue}break}const n=r.d[x.a].length;for(let k=0;k<n;k++){AA.push(r.d[x.a][k]);BB.push(r.d[x.b][k]);YI.push([y,k])}}
+  const c=YI.findIndex(v=>v[0]===SY&&v[1]===SD);if(c<0)return null;const orb=k=>Math.abs(sep(AA[k],BB[k])-ang);
+  let s0=c,s1=c;while(s0>0&&orb(s0-1)<=lim)s0--;while(s1<AA.length-1&&orb(s1+1)<=lim)s1++;
+  const ser=[];for(let k=s0;k<=s1;k++)ser.push(orb(k));
+  const ex=[];for(let k=1;k<ser.length-1;k++)if(ser[k]<=ser[k-1]&&ser[k]<ser[k+1]&&ser[k]<0.4)ex.push(k);
+  const o={ser,s0,s1,c:c-s0,YI,ex,lim,openL:s0===0,openR:s1===AA.length-1};TLC[key]=o;return o}
+function tlSVG(o,col){const W=320,Hb=60,Ht=14,X0=12,X1=W-12,n=o.ser.length,X=k=>X0+(n<2?0:k/(n-1))*(X1-X0),Yv=v=>Hb-(1-Math.min(1,v/o.lim))*(Hb-Ht);
+  let d='',ar='';const st=Math.max(1,Math.floor(n/240));for(let k=0;k<n;k+=st){d+=(k?'L':'M')+X(k).toFixed(1)+' '+Yv(o.ser[k]).toFixed(1)}d+='L'+X(n-1).toFixed(1)+' '+Yv(o.ser[n-1]).toFixed(1);ar=d+`L${X(n-1).toFixed(1)} ${Hb}L${X(0).toFixed(1)} ${Hb}Z`;
+  const yi=k=>o.YI[o.s0+k],lab=k=>{const v=yi(k);return dtY(v[0],v[1])};
+  let ex='',lastX=-99;o.ex.forEach(k=>{const x=X(k);ex+=`<path d="M${x.toFixed(1)} ${Ht-5}l3.5 4-3.5 4-3.5-4z" fill="${col}"/>`;if(x-lastX>46){ex+=`<text x="${x.toFixed(1)}" y="${Ht-8}" text-anchor="middle" class="tl-xl">exato ${lab(k)}</text>`;lastX=x}});
+  const cx=X(o.c),cy=Yv(o.ser[o.c]);
+  return `<svg viewBox="0 0 ${W} 92" class="tl-svg" preserveAspectRatio="xMidYMid meet"><defs><linearGradient id="tlg${col.slice(1)}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".55"/><stop offset="1" stop-color="${col}" stop-opacity=".04"/></linearGradient></defs>
+   <line x1="${X0}" y1="${Hb}" x2="${X1}" y2="${Hb}" stroke="#ffffff22"/><line x1="${X0}" y1="${Ht}" x2="${X1}" y2="${Ht}" stroke="#ffffff12" stroke-dasharray="2,4"/>
+   <path d="${ar}" fill="url(#tlg${col.slice(1)})" class="tl-ar"/><path d="${d}" fill="none" stroke="${col}" stroke-width="1.8" stroke-linejoin="round" class="tl-ln" pathLength="1"/>
+   <line x1="${X0}" y1="${Hb-14}" x2="${X0}" y2="${Hb+4}" stroke="#ffffff88" stroke-width="1.4"/><line x1="${X1}" y1="${Hb-14}" x2="${X1}" y2="${Hb+4}" stroke="#ffffff88" stroke-width="1.4"/>
+   ${ex}
+   <line x1="${cx.toFixed(1)}" y1="${Ht-2}" x2="${cx.toFixed(1)}" y2="${Hb+4}" stroke="#fff" stroke-opacity=".7" stroke-dasharray="2,2"/>
+   <circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="7" fill="${col}" opacity=".35" class="tl-pu"/><circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="3.6" fill="#fff" stroke="${col}" stroke-width="1.6"/>
+   <text x="${X0}" y="${Hb+16}" class="tl-lb">${o.openL?'antes de ':'início '}${lab(0)}</text><text x="${X1}" y="${Hb+16}" text-anchor="end" class="tl-lb">${o.openR?'depois de ':'fim '}${lab(n-1)}</text>
+   <text x="${Math.min(X1-30,Math.max(X0+30,cx)).toFixed(1)}" y="${Hb+29}" text-anchor="middle" class="tl-hj">hoje</text></svg>`}
+function tlInfo(o){const k=o.c,v=o.ser[k],nx=o.ser[k+1]!=null?o.ser[k+1]:v,ap=nx<v,f=Math.round((1-v/o.lim)*100),g=Math.floor(v),m=Math.round((v-g)*60);
+  const nextEx=o.ex.find(e=>e>k),lastEx=[...o.ex].reverse().find(e=>e<=k),yi=e=>o.YI[o.s0+e],L=e=>dtY(yi(e)[0],yi(e)[1]);
+  const left=o.ser.length-1-k,tot=o.ser.length,pct=Math.round(k/(tot-1||1)*100);
+  return `<div class="tl-in"><span><b>${f}%</b> de força</span><span>orbe <b>${g}°${String(m).padStart(2,'0')}'</b></span><span>${v<0.5?'<b class="tl-ex">no auge</b>':ap?'↗ chegando':'↘ saindo'}</span><span>${nextEx!=null?'próximo exato <b>'+L(nextEx)+'</b>':lastEx!=null?'último exato '+L(lastEx):''}</span>${o.ex.length>1?`<span>${o.ex.length} passagens exatas${o.ex.length===3?' (vai, volta no ℞, vai)':''}</span>`:''}<span>${pct}% do caminho · ${o.openR?'segue':left+' dias até o fim'}</span></div>`}
+async function tlScan(){const els=[...document.querySelectorAll('.tl[data-tl]:not([data-ok])')];for(const el of els){el.dataset.ok=1;const j=+el.dataset.tl,x=(SCX.AS||[])[j];if(!x)continue;const col=AT.find(z=>z[0]===x.t)[3];el.innerHTML='<div class="tl-ld">desenhando o período…</div>';try{const o=await tlData(x);el.innerHTML=o&&o.ser.length>2?tlSVG(o,col)+tlInfo(o):''}catch(e){el.innerHTML=''}}}
+
 function rowHTML(x,j){const t=AT.find(z=>z[0]===x.t),PXa=(window.__PX||{})[x.a+'|'+x.b]||(window.__PX||{})[x.b+'|'+x.a],PX=PXa&&PXa[x.t==='conj'?'conj':(x.t==='trine'||x.t==='sext')?'flu':'ten'],PA=(window.__PA||{})[x.a+'|'+x.b]||(window.__PA||{})[x.b+'|'+x.a]||{},TY=(window.__PTY||{})[x.t]||{},F=(window.__PAF||{})[x.t]||{},op=SOPEN===j;
   let h=`<div class="ax${op?' op':''}" data-j="${j}"><button class="axr" data-j="${j}"><span class="axs" style="background:${t[3]}"></span><span class="axn"><b><i style="color:${PCOL[x.a]}">${PN[x.a][0]}</i> ${PN[x.a][1]} <em style="color:${t[3]}">${VERB[x.t]}</em> <i style="color:${PCOL[x.b]}">${PN[x.b][0]}</i> ${PN[x.b][1]}</b><small><span class="atag" style="color:${t[3]};border-color:${t[3]}">${t[2]} ${ASPN[x.t]}</span> ${esc(PA.n||'')} · ${durTxt(x)}</small></span><span class="axf"><i><b style="width:${Math.round(x.f*100)}%;background:${t[3]}"></b></i><small>${x.orb<0.5?'no auge':x.ap?'chegando':'saindo'}</small></span><span class="axc">${op?'▴':'▾'}</span></button>`;
+  if(op&&x.tier!==2)setTimeout(tlScan,0);const TLH=op&&x.tier!==2?`<div class="tl" data-tl="${j}"></div>`:'';
   const RDX=null; // gaveta = resumo pronto + leitura aprofundada ao vivo
   if(op&&RDX)h+=`<div class="dr">${PX?`<p class="dr-t">${esc(PX.t)}</p>`:''}${rdBox(RDX)}${drDeep(x,j,true)}</div>`;
-  else if(op&&PX)h+=`<div class="dr"><p class="dr-t">${esc(PX.t)}</p><p>${esc(PX.m)}</p><h5>No coletivo</h5><p>${esc(PX.c)}</p>${PX.o?`<p class="oc2">${esc(PX.o)}</p>`:''}<h5>Na sua vida</h5><p>${esc(PX.i)}</p>
+  else if(op&&PX)h+=`<div class="dr">${TLH}<p class="dr-t">${esc(PX.t)}</p><p>${esc(PX.m)}</p><h5>No coletivo</h5><p>${esc(PX.c)}</p>${PX.o?`<p class="oc2">${esc(PX.o)}</p>`:''}<h5>Na sua vida</h5><p>${esc(PX.i)}</p>
     <div class="tri2"><div>🌑 <b>Sombra</b> ${esc(PX.s)}</div><div>◑ <b>Integração</b> ${esc(PX.g)}</div><div>☀️ <b>Luz</b> ${esc(PX.l)}</div></div><p class="dr-q">${esc(PX.q)}</p>
     ${drDeep(x,j)}</div>`;
-  else if(op)h+=`<div class="dr"><p class="dr-t">${esc(F.t||'')}</p>${PA.c?`<h5>No coletivo</h5><p>${esc(PA.c)}</p>`:''}${PA.o&&x.tier===0&&(x.t==='sq'||x.t==='opp'||x.t==='conj')?`<p class="oc2">${esc(PA.o)}</p>`:''}${PA.i?`<h5>Na sua vida</h5><p>${esc(PA.i)}</p>`:''}
+  else if(op)h+=`<div class="dr">${TLH}<p class="dr-t">${esc(F.t||'')}</p>${PA.c?`<h5>No coletivo</h5><p>${esc(PA.c)}</p>`:''}${PA.o&&x.tier===0&&(x.t==='sq'||x.t==='opp'||x.t==='conj')?`<p class="oc2">${esc(PA.o)}</p>`:''}${PA.i?`<h5>Na sua vida</h5><p>${esc(PA.i)}</p>`:''}
     <div class="two2"><div>☀️ ${esc(TY.l||'')}</div><div>🌑 ${esc(TY.s||'')}</div></div>
     ${drDeep(x,j)}</div>`;
   return h+'</div>'}
