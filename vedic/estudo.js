@@ -168,6 +168,7 @@ const GKUTA='Na prática: o Gana da Lua natal (ou do Ascendente) mostra a frequ�
 
 const lighten=(c,a)=>`color-mix(in srgb,${c} ${a}%,#fff)`;
 function yoniOf(i){const Y=(window.__LENS||{}).Y||[];for(const y of Y){if(y[3]===i)return [y,'m'];if(y[4]===i)return [y,'f']}return [null,'']}
+const RGC9=['background:#9a6a4c;color:#fff','background:#f1b3cf;color:#4a1a33','background:#f08a24;color:#fff','background:#dfe2ec;color:#2a2c3a','background:#cf3f36;color:#fff','background:#5d6b86;color:#fff','background:#f2cf5b;color:#3a2a00','background:#34407a;color:#fff','background:#3a9d64;color:#fff'];
 function lensCell(v){const L=window.__LENS||{};
   if(v==='abh')return `<button type="button" class="lz-c abh" data-abh="1"><span class="lz-s">✦</span><b>Abhijit</b></button>`;
   let st='',bd='',img=mini(v),key='';
@@ -178,7 +179,7 @@ function lensCell(v){const L=window.__LENS||{};
   else if(LENS==='yoni'){const [y,s]=yoniOf(v);st='background:#fbf8f1;border-color:#e2d6bd';bd=y?`<i class="lz-y">${esc(y[2])} ${s==='m'?'♂':'♀'}</i>`:'';key='y:'+(y?y[0]:'')}
   else if(LENS==='acao'){const d=L.DI.find(x=>x[0]===L.D[v]);st=`background:${lighten(d[3],22)};border-color:${d[3]}`;bd=`<i class="lz-b" style="color:${d[3]}">${L.OI[L.O[v]].g}</i>`;key='d:'+L.D[v]+' a:'+L.O[v]+' '+INTN.filter(n=>n[3].includes(n[2]==='d'?L.D[v]:L.O[v])).map(n=>'i:'+n[0]).join(' ')}
   const dim=LF&&!(' '+key+' ').includes(' '+LF+' ');
-  return `<button type="button" class="lz-c${LENS==='div'?' dv':''}${dim?' dim':''}${v===moonNak()?' now':''}${natIdx().includes(v)?' me':''}" data-i="${v}" style="${st}"><span class="lz-rg">${['Ketu','Vênus','Sol','Lua','Marte','Rahu','Júpiter','Saturno','Mercúrio'][v%9]}</span>${bd}<img src="${img}" alt="" loading="lazy" decoding="async"><b>${esc(NAK27[v])}</b></button>`}
+  return `<button type="button" class="lz-c${LENS==='div'?' dv':''}${dim?' dim':''}${v===moonNak()?' now':''}${natIdx().includes(v)?' me':''}" data-i="${v}" style="${st}"><span class="lz-rg" style="${RGC9[v%9]}">${['Ketu','Vênus','Sol','Lua','Marte','Rahu','Júpiter','Saturno','Mercúrio'][v%9]}</span>${bd}<img src="${img}" alt="" loading="lazy" decoding="async"><b>${esc(NAK27[v])}</b></button>`}
 function lensLegend(){const L=window.__LENS||{},cnt=(arr,k)=>arr.filter(x=>x===k).length,b=(k,lab,c,n,sym)=>`<button type="button" data-lf="${k}" class="${LF===k?'on':''}" style="--lc:${c}">${sym?`<i>${sym}</i>`:'<s></s>'}${esc(lab)}<small>${n}</small></button>`,row=(t,x)=>`<div class="lz-lr"><span>${t}</span>${x}</div>`;
   if(LENS==='onda')return row('Onda',(L.CICLOS||[]).map((c,k)=>b('o:'+k,c.n,OW[k][1],k===3?6:7)).join(''));
   if(LENS==='gana'){let m=`<div class="lz-mx"><div class="c0"><small>Guna →</small><small>Gana ↓</small></div>${['S','R','T'].map(u=>`<button type="button" data-lf="u:${u}" class="hu${LF==='u:'+u?' on':''}" style="--lc:${GUNI[u].c};--lb:${GUNI[u].bg}"><i>${GUNI[u].g}</i><b>${GUNI[u].n}</b><small>${GUNI[u].pt}</small></button>`).join('')}`;
