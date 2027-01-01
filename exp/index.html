@@ -19,7 +19,7 @@ header{padding:14px 14px 6px}h1{margin:0;font:italic 500 22px Georgia,serif;lett
 .gh div{text-align:center;font-size:10.5px;font-weight:700;padding:3px 0 2px;border-radius:7px;line-height:1.15}.gh div small{display:block;font-size:8px;font-weight:500;opacity:.7;font-style:italic}.rl small{font-size:7.5px;letter-spacing:.5px;opacity:.75;text-transform:none;font-style:italic;font-weight:500}
 .grid{display:grid;grid-template-columns:30px repeat(4,minmax(0,1fr));gap:5px}
 .rl{writing-mode:vertical-rl;transform:rotate(180deg);font-size:9.5px;letter-spacing:1.5px;text-transform:uppercase;color:var(--mute);text-align:center;font-weight:600}
-.cell{position:relative;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:5px 4px 4px;min-height:118px;cursor:pointer;display:flex;flex-direction:column;gap:2px;transition:transform .15s,box-shadow .15s;overflow:hidden}
+.cell{position:relative;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:5px 4px 4px;min-height:150px;cursor:pointer;display:flex;flex-direction:column;gap:2px;transition:transform .15s,box-shadow .15s;overflow:hidden}
 .cell.sel{border-color:var(--ink);box-shadow:0 4px 14px rgba(43,36,22,.18);transform:translateY(-1px)}
 .cell.rel-tri{box-shadow:0 0 0 2.5px #3f7fd0 inset}.cell.rel-sq{box-shadow:0 0 0 2.5px #d0483f inset}.cell.rel-op{box-shadow:0 0 0 2.5px #e0892a inset}
 .rb{position:absolute;right:3px;top:3px;width:16px;height:16px;border-radius:50%;color:#fff;font:700 10px/16px sans-serif;text-align:center}
@@ -28,7 +28,7 @@ header{padding:14px 14px 6px}h1{margin:0;font:italic 500 22px Georgia,serif;lett
 .sc .sym{font-size:12px}.sc{max-width:100%;min-width:0}.scn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .card{clip-path:polygon(7px 0,calc(100% - 7px) 0,100% 50%,calc(100% - 7px) 100%,7px 100%,0 50%);padding-left:10px!important;padding-right:10px!important}
 .fixo{border-radius:3px}.mut{border-radius:999px}
-.lord{text-align:center;font-size:8.5px;color:var(--mute);line-height:1.1}
+.hi{display:flex;justify-content:space-around;gap:1px;margin:2px 0 0}.hi span{display:flex;flex-direction:column;align-items:center;min-width:0;flex:1}.hi img{width:24px;height:24px;object-fit:contain}.hi em{font-style:normal;font-size:6.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;line-height:1.1}.dhi{display:flex;gap:8px;justify-content:space-around;margin:10px 0 2px}.dhi span{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:#5b4c30;font-weight:600}.dhi img{width:64px;height:64px;object-fit:contain}.lord{text-align:center;font-size:8.5px;color:var(--mute);line-height:1.1}
 .mini{position:relative;height:46px;margin-top:auto}
 .mini .ax{position:absolute;left:2px;right:2px;top:22px;height:2px;background:#cdbf9f;border-radius:2px}
 .mini .nk{position:absolute;top:25px;height:4px;border-radius:2px}
@@ -84,7 +84,9 @@ const EL=['#d4952e','#3d7d3d','#5495bd','#2d5f96'],ELN=['Fogo','Terra','Ar','Ág
 const LORD=['Marte','Venus','Mercurio','Lua','Sol','Mercurio','Venus','Marte','Jupiter','Saturno','Saturno','Jupiter'];
 const HOUSE=['Eu · corpo','Valor · recursos','Voz · irmãos','Lar · raízes','Criação · prazer','Rotina · saúde','Parcerias','Transformação','Sentido · fé','Carreira · status','Redes · sonhos','Retiro · inconsciente'];
 const HOUSED=['Como você aparece, seu corpo, seu jeito de começar.','Dinheiro, talentos, o que você valoriza e sustenta.','Fala, escrita, irmãos, vizinhança, aprendizado do dia a dia.','Casa, família, raiz emocional, o chão interno.','Criatividade, romance, filhos, alegria de brincar.','Trabalho diário, saúde, hábitos, serviço.','Casamento, sócios, o outro que te espelha.','Crises, intimidade, heranças, o que morre e renasce.','Filosofia, viagens longas, mestres, fé.','Carreira, reputação, o lugar no mundo.','Amigos, grupos, redes, esperanças.','Isolamento, sonhos, espiritualidade, o que fica oculto.'];
-const ROWS=['Pessoal','Social','Coletivo'];let LAY='seq';const ANG=['angular','sucedente','cadente'],ANGD=['onde a vida age — como o cardinal','onde a vida firma e acumula — como o fixo','onde a vida se adapta e solta — como o mutável'];
+const ROWS=['Pessoal','Social','Coletivo'];
+const HIMG=[['Horizonte','Corpo','Persona'],['Sustento','Bens','Valor'],['Comunicação','Aprendizado','Entorno'],['Refúgio','Origem','Fundação'],['Brilho','Paixão','Filhos'],['Ofício','Hábitos','Cuidado'],['Parceria','Espelho','Acordos'],['Renascimento','Oculto','Partilha'],['Horizontes','Busca','Sentido'],['Carreira','Status','Legado'],['Redes','Causas','Futuro'],['Sonhos','Retiro','Transcendência']];
+const himg=(h,i)=>`img/casas/c${h}-${"abc"[i]}.webp`;let LAY='seq';const ANG=['angular','sucedente','cadente'],ANGD=['onde a vida age — como o cardinal','onde a vida firma e acumula — como o fixo','onde a vida se adapta e solta — como o mutável'];
 const COLS=[['Propósito','dharma · quem sou','#f6e6c8','#8a5a12'],['Sustento','artha · construir','#dcebd6','#2f5d22'],['Relações','kama · desejar e trocar','#dcebf5','#22577e'],['Libertação','moksha · soltar','#d6e0f0','#1e3f6e']];
 const XROWS=[['Agir','angulares'],['Acumular','sucedentes'],['Soltar','cadentes']];
 const XH=[[1,10,7,4],[5,2,11,8],[9,6,3,12]];
@@ -112,7 +114,7 @@ function render(){const N=natal(),T=TR[SYS],asc=N.ASC,aS=Math.floor(asc/30);
     const dots=(arr,src,cl)=>arr.map(k=>`<i class="pl ${cl}" style="left:calc(2px + ${(src[k].deg%30)/30*100}% * .96);background-image:url(${img(k)})" title="${PN[k][1]}"></i>`).join('');
     g+=`<div class="cell" data-h="${h}" data-s="${s}"><div class="hn"><b class="hb ${MOD[(h-1)%3]}" title="${ANG[(h-1)%3]}">${h}</b><span>${HOUSE[h-1]}</span></div>
       <div class="sc ${MOD[s%3]}" style="background:${EL[s%4]}${SG[s].length>10?';font-size:7.6px;padding-left:8px!important;padding-right:8px!important':SG[s].length>8?';font-size:8.5px':''}"><span class="sym">${SGL[s]}</span><span class="scn">${SG[s]}</span></div>
-      <div class="lord">regente ${PN[LORD[s]][1]}</div>
+      <div class="lord">regente ${PN[LORD[s]][1]}</div><div class="hi">${HIMG[h-1].map((t,i)=>`<span><img src="${himg(h,i)}" alt=""><em>${t}</em></span>`).join('')}</div>
       <div class="mini"><i class="ax"></i>${nk}${h===1?`<i class="asc" style="left:calc(2px + ${(asc%30)/30*100}% * .96)"></i>`:''}${dots(nat,N,'n')}${dots(tr,T,'t')}</div></div>`}}
   const G=document.getElementById('grid');G.innerHTML=g;
   G.querySelectorAll('.cell').forEach(el=>el.onclick=()=>{SEL=+el.dataset.h;render();document.getElementById('det').scrollIntoView({behavior:'smooth',block:'start'})});
@@ -124,7 +126,7 @@ function renderDet(N,T){const D=document.getElementById('det');if(!SEL){D.innerH
   const asc=N.ASC,aS=Math.floor(asc/30),h=SEL,s=(aS+h-1)%12,lk=LORD[s];
   const nat=PL.filter(k=>N[k]&&Math.floor(N[k].deg/30)===s),tr=PL.filter(k=>T[k]&&Math.floor(T[k].deg/30)===s);
   const lordN=N[lk]?houseOf(N[lk].deg,asc):null,lordT=T[lk]?houseOf(T[lk].deg,asc):null;
-  let H=`<div class="dh"><div class="big">${h}</div><div><h2>Casa ${h} · ${HOUSE[h-1]}</h2><p>${HOUSED[h-1]}</p></div></div>
+  let H=`<div class="dh"><div class="big">${h}</div><div><h2>Casa ${h} · ${HOUSE[h-1]}</h2><p>${HOUSED[h-1]}</p></div></div><div class="dhi">${HIMG[h-1].map((t,i)=>`<span><img src="${himg(h,i)}" alt="">${t}</span>`).join('')}</div>
   <div class="chips"><span class="chip sc ${MOD[s%3]}" style="background:${EL[s%4]};color:#fff"><span class="sym">${SGL[s]}</span> ${SG[s]}</span><span class="chip">${ELN[s%4]} · ${MODN[s%3]}</span><span class="chip">casa ${ANG[(h-1)%3]} · ${ANGD[(h-1)%3]}</span>${(h-1)%3===s%3?'<span class="chip g">signo e casa na mesma modalidade</span>':''}<span class="chip">regente ${PN[lk][1]}</span>${lordN?`<span class="chip b">${PN[lk][1]} natal na casa ${lordN}</span>`:''}${lordT?`<span class="chip">${PN[lk][1]} hoje na casa ${lordT}</span>`:''}</div>`;
   H+=`<div class="ruler">${rulerSVG(s,nat,tr,N,T,h===1?asc:null)}</div>`;
   const row=(k,src,cl)=>{const I=info(k,src[k].deg);return `<div class="pr ${cl}"><img src="${img(k)}" alt=""><div><div class="pt"><span class="sym">${PN[k][0]}</span> ${PN[k][1]} · ${f2(I.dd)}${src[k].rx?' <span style="color:#c0392b">℞</span>':''}</div><div class="pd">${SYS==='lahiri'?`${NK[I.n][0]} · pada ${I.pada} · regente da estrela ${PN[NKL[I.n%9]][1]} · navamsha ${SG[I.nav]}`:`${I.dec+1}º decanato · regente ${PN[LORD[(s+I.dec*4)%12]][1]}`}</div>${I.t.length?`<div class="chips" style="margin:4px 0 0">${I.t.map(x=>`<span class="chip ${x[1]}">${x[0]}</span>`).join('')}</div>`:''}</div></div>`};

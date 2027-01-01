@@ -48,7 +48,7 @@
     try{res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',signal:opts.signal,
       headers:{'content-type':'application/json','x-api-key':c.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
       body:JSON.stringify({model,max_tokens:opts.maxTokens||(model.includes('haiku')?3000:6000),system:SYS,stream:true,messages:norm(input)})})}
-    catch(e){if(e&&e.name==='AbortError')throw e;toast('Sem conexão com a API do Claude. Confira a internet.');throw e}
+    catch(e){if(e&&e.name==='AbortError')throw e;const off=!/github\.io$|^localhost$|^127\./.test(location.hostname);const msg=off?'Esta prévia do Claude bloqueia a conexão direta com a API, então a chave não funciona aqui. Use a chave no site oficial (github.io).':'Sem conexão com a API do Claude. Confira a internet.';toast(msg);const er=new Error(msg);er.cause=e;throw er}
     if(!res.ok){let m='';try{const j=await res.json();m=j&&j.error&&j.error.message||''}catch(e){}const msg=errMsg(res.status,m||model);toast(msg);const er=new Error(msg);er.status=res.status;throw er}
     const rd=res.body.getReader(),dec=new TextDecoder();let buf='',text='',stop=null;
     for(;;){const {value,done}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;
