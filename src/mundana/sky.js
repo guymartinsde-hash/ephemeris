@@ -14,9 +14,9 @@ AQU:{t:'O dia pede o novo.',p:'Ideias diferentes, grupos e causas ganham força.
 PIS:{t:'O dia pede entrega.',p:'Energia sensível, intuitiva, sem bordas. Bom para arte, compaixão e silêncio; ruim para prazos e decisões frias.',q:'O que você sente e ainda não tem palavras para dizer?'}};
 const ELN=['Fogo','Terra','Ar','Água'],ELK=['impulso, coragem, entusiasmo','corpo, trabalho, coisas concretas','ideias, conversas, conexões','emoção, intuição, memória'];
 const MDN=['Cardinal','Fixo','Mutável'],MDK=['começar','sustentar','adaptar'];
-const PCOL={Sol:'#f2c94c',Lua:'#dcd8f2',Mercurio:'#b9c6d4',Venus:'#f2a9c2',Marte:'#e3604f',Jupiter:'#dca060',Saturno:'#cdb575',Urano:'#6fd2da',Netuno:'#6a86e6',Plutao:'#a978c8',NodoN:'#a8b868',NodoS:'#c09878',Quiron:'#c79a6a'};
+const PCOL={Sol:'#f2c94c',Lua:'#dcd8f2',Mercurio:'#b9c6d4',Venus:'#f2a9c2',Marte:'#e3604f',Jupiter:'#dca060',Saturno:'#cdb575',Urano:'#6fd2da',Netuno:'#6a86e6',Plutao:'#a978c8',NodoN:'#a8b868',NodoS:'#c09878',Quiron:'#c79a6a',Lilith:'#bb6688'};
 const PWT={Sol:3,Lua:3,Mercurio:2,Venus:2,Marte:2,Jupiter:1.5,Saturno:1.5,Urano:1,Netuno:1,Plutao:1,NodoN:0,NodoS:0,Quiron:0};
-const SKEYS=['Sol','Lua','Mercurio','Venus','Marte','Jupiter','Saturno','Urano','Netuno','Plutao','NodoN','NodoS','Quiron'];
+const SKEYS=['Sol','Lua','Mercurio','Venus','Marte','Jupiter','Saturno','Urano','Netuno','Plutao','NodoN','NodoS','Quiron','Lilith'];
 const ORB={conj:8,opp:8,sq:7,trine:7,sext:5},TW={conj:1,opp:.95,sq:.9,trine:.7,sext:.55};
 let OPT={tiers:1,map:'sticky',lua:'open'};const ASPN={conj:'conjunção',opp:'oposição',sq:'quadratura',trine:'trígono',sext:'sextil'};
 let SOPEN=-1,SPAIR=null,LUAOPEN=false;
@@ -24,9 +24,9 @@ const FAMS=[['all','Todos'],['tens','Atritos'],['flu','Fluxos'],['fus','Fusões'
 let SY=Y,SD=0,skyOpen=false,SSEL=null,SFAM='all',SCX=null,SMORE=false;
 const nrm=l=>((l%360)+360)%360;
 const gm=l=>{const x=nrm(l)%30;let g=Math.floor(x),m=Math.round((x-g)*60);if(m===60){g++;m=0}return g+'°'+String(m).padStart(2,'0')+"'"};
-function skyIsRx(a,i,N,k){if(k==='Sol'||k==='Lua'||k==='NodoN'||k==='NodoS')return false;let v=a[Math.min(i+1,N-1)]-a[Math.max(i-1,0)];if(v>180)v-=360;if(v<-180)v+=360;return v<0}
+function skyIsRx(a,i,N,k){if(k==='Sol'||k==='Lua'||k==='NodoN'||k==='NodoS'||k==='Lilith')return false;let v=a[Math.min(i+1,N-1)]-a[Math.max(i-1,0)];if(v>180)v-=360;if(v<-180)v+=360;return v<0}
 function sep(a,b){const x=Math.abs(nrm(a-b));return x>180?360-x:x}
-function skyAspects(d,i,N){const o=[],ks=SKEYS.filter(k=>d[k]&&k!=='NodoS');
+function skyAspects(d,i,N){const o=[],ks=SKEYS.filter(k=>d[k]&&k!=='NodoS'&&k!=='Lilith');
   for(let x=0;x<ks.length;x++)for(let y=x+1;y<ks.length;y++){const a=ks[x],b=ks[y];const s0=sep(d[a][i],d[b][i]);
     AT.forEach(([t,ang])=>{const orb=Math.abs(s0-ang);if(orb>ORB[t])return;
       const nx=i+1<N?Math.abs(sep(d[a][i+1],d[b][i+1])-ang):orb,ap=nx<orb;
@@ -180,7 +180,7 @@ function listChips(k,i){const {d,N}=SCX,l=d[k][i],c=sgOf(l),out=[],sid=A!=='trop
   if(sid){const p=((l%360)+360)%360,w=p%120;if(w>=116.6667||w<3.3333)out.push(`<em class="phz phz-gd">⟳ gandanta</em>`);const nav=Math.floor(p/(10/3))%12;if(nav===c)out.push(`<em class="phz phz-vg">◈ vargottama</em>`)}
   return out.length?`<span class="phs">${out.join('')}</span>`:''}
 
-function zwPlanets(d,i,N){const o={};SKEYS.concat(['Lilith']).forEach(k=>{if(d[k])o[k]={deg:nrm(d[k][i]),rx:skyIsRx(d[k],i,N,k)}});return o}
+function zwPlanets(d,i,N){const o={};SKEYS.forEach(k=>{if(d[k])o[k]={deg:nrm(d[k][i]),rx:skyIsRx(d[k],i,N,k)}});return o}
 function setVB(){const z=$('zw'),s=z.querySelector('svg');if(s&&VB)s.setAttribute('viewBox',`${VB.x.toFixed(1)} ${VB.y.toFixed(1)} ${VB.w.toFixed(1)} ${VB.w.toFixed(1)}`);if(VB&&VB0)z.style.touchAction=VB.w<VB0.w*.98?'none':'pan-y'}
 function clampVB(){VB.w=Math.max(260,Math.min(VB0.w,VB.w));const mx=VB0.x+VB0.w-VB.w,my=VB0.y+VB0.w-VB.w;VB.x=Math.max(VB0.x,Math.min(mx,VB.x));VB.y=Math.max(VB0.y,Math.min(my,VB.y))}
 function zoomAt(f,cx,cy){const nw=Math.max(260,Math.min(VB0.w,VB.w/f)),k=nw/VB.w;VB.x=cx-(cx-VB.x)*k;VB.y=cy-(cy-VB.y)*k;VB.w=nw;clampVB();setVB()}

@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KOSMOS · Experimento · Casas</title>
+<style>
+:root{--bg:#f4f1ea;--ink:#2b2416;--mute:#8a7d63;--line:#e3dccb;--card:#fffdf8;--F:#d4952e;--T:#3d7d3d;--A:#5495bd;--W:#2d5f96;--gold:#b8892e}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,system-ui,-apple-system,'Segoe UI',sans-serif;-webkit-tap-highlight-color:transparent}
+.sym{font-family:'Noto Sans Symbols 2','Segoe UI Symbol',sans-serif}
+header{padding:14px 14px 6px}h1{margin:0;font:italic 500 22px Georgia,serif;letter-spacing:.5px}h1 small{font:500 11px Inter,sans-serif;letter-spacing:1.5px;text-transform:uppercase;color:var(--mute);margin-left:6px;font-style:normal}
+.sub{color:var(--mute);font-size:12px;margin-top:2px}
+.bar{display:flex;gap:6px;flex-wrap:wrap;padding:6px 14px 10px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
+.seg button{font:inherit;font-size:12.5px;border:0;background:none;padding:6px 11px;color:var(--mute);cursor:pointer}.seg button.on{background:#ecdfbf;color:var(--ink);font-weight:600}
+.leg{display:flex;gap:10px;flex-wrap:wrap;padding:0 14px 8px;font-size:11px;color:var(--mute);align-items:center}
+.leg b{font-weight:600;color:var(--ink)}
+.dotN,.dotT{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:3px;vertical-align:-1px}.dotN{background:#6b5a3a}.dotT{border:1.5px solid #6b5a3a;background:#fff}
+/* grade */
+.gw{padding:0 8px}
+.gh{display:grid;grid-template-columns:30px repeat(4,minmax(0,1fr));gap:5px;margin-bottom:4px}
+.gh div{text-align:center;font-size:10.5px;font-weight:700;padding:3px 0 2px;border-radius:7px;line-height:1.15}.gh div small{display:block;font-size:8px;font-weight:500;opacity:.7;font-style:italic}.rl small{font-size:7.5px;letter-spacing:.5px;opacity:.75;text-transform:none;font-style:italic;font-weight:500}
+.grid{display:grid;grid-template-columns:30px repeat(4,minmax(0,1fr));gap:5px}
+.rl{writing-mode:vertical-rl;transform:rotate(180deg);font-size:9.5px;letter-spacing:1.5px;text-transform:uppercase;color:var(--mute);text-align:center;font-weight:600}
+.cell{position:relative;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:5px 4px 4px;min-height:118px;cursor:pointer;display:flex;flex-direction:column;gap:2px;transition:transform .15s,box-shadow .15s;overflow:hidden}
+.cell.sel{border-color:var(--ink);box-shadow:0 4px 14px rgba(43,36,22,.18);transform:translateY(-1px)}
+.cell.rel-tri{box-shadow:0 0 0 2.5px #3f7fd0 inset}.cell.rel-sq{box-shadow:0 0 0 2.5px #d0483f inset}.cell.rel-op{box-shadow:0 0 0 2.5px #e0892a inset}
+.rb{position:absolute;right:3px;top:3px;width:16px;height:16px;border-radius:50%;color:#fff;font:700 10px/16px sans-serif;text-align:center}
+.hn{display:flex;align-items:center;gap:3px;line-height:1}.hn b{font:700 13px Georgia,serif;background:#e9dfc8;color:#4a3d22;min-width:22px;text-align:center;padding:3px 5px 2px;flex:none}.hn b.card{padding:3px 8px 2px!important}.hn span{font-size:8.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sc{align-self:center;display:flex;align-items:center;gap:3px;color:#fff;font-size:10px;font-weight:600;padding:2px 8px;margin:1px 0}
+.sc .sym{font-size:12px}.sc{max-width:100%;min-width:0}.scn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.card{clip-path:polygon(7px 0,calc(100% - 7px) 0,100% 50%,calc(100% - 7px) 100%,7px 100%,0 50%);padding-left:10px!important;padding-right:10px!important}
+.fixo{border-radius:3px}.mut{border-radius:999px}
+.lord{text-align:center;font-size:8.5px;color:var(--mute);line-height:1.1}
+.mini{position:relative;height:46px;margin-top:auto}
+.mini .ax{position:absolute;left:2px;right:2px;top:22px;height:2px;background:#cdbf9f;border-radius:2px}
+.mini .nk{position:absolute;top:25px;height:4px;border-radius:2px}
+.mini .pl{position:absolute;width:15px;height:15px;margin-left:-7.5px;border-radius:50%;background-size:cover;box-shadow:0 0 0 1px rgba(0,0,0,.15)}
+.mini .pl.n{top:4px}.mini .pl.t{top:31px;box-shadow:0 0 0 1.5px #fff,0 0 0 2.5px rgba(107,90,58,.55)}
+.mini .asc{position:absolute;top:13px;width:0;height:12px;border-left:2px dashed #b04a8a}
+.rowlab{display:contents}
+/* detalhe */
+.det{margin:12px 8px 30px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 12px 14px}
+.dh{display:flex;align-items:center;gap:10px}.dh .big{font:700 30px Georgia,serif;line-height:1;color:var(--mute)}
+.dh h2{margin:0;font:600 17px Inter,sans-serif}.dh p{margin:1px 0 0;font-size:12px;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 4px}
+.chip{font-size:11px;padding:3px 8px;border-radius:999px;background:#f1ebdc;color:#5b4c30;white-space:nowrap}
+.chip.g{background:#e6f0e0;color:#2f5d22}.chip.r{background:#f6e1df;color:#8a2c22}.chip.b{background:#e3ecf7;color:#234e80}.chip.p{background:#efe4f4;color:#5d3577}.chip.o{background:#fbead5;color:#8a5212}
+.ruler{position:relative;margin:10px 0 4px;height:215px}
+.ruler svg{width:100%;height:100%;overflow:visible}
+.plist{display:grid;gap:6px;margin-top:6px}
+.pr{display:flex;gap:8px;align-items:flex-start;padding:7px 8px;border-radius:10px;background:#faf6ec}
+.pr img{width:30px;height:30px;flex:none}.pr .pt{font-weight:600;font-size:13px}.pr .pd{font-size:11.5px;color:var(--mute)}
+.pr.t{background:#fff;border:1px dashed #d8ccb0}
+h3{font-size:10.5px;letter-spacing:1.5px;text-transform:uppercase;color:var(--mute);margin:14px 0 4px}
+.how{font-size:12px;color:var(--mute);line-height:1.5;margin:6px 14px 14px;padding:10px 12px;background:#fbf8f0;border-radius:12px;border:1px solid var(--line)}
+.how b{color:var(--ink)}
+.empty{font-size:12px;color:var(--mute);font-style:italic}
+.asp{display:flex;gap:6px;align-items:center;font-size:12px;padding:4px 0;border-bottom:1px dashed var(--line)}
+.asp i{font-style:normal;width:20px;height:20px;border-radius:50%;color:#fff;text-align:center;line-height:20px;font-weight:700;font-size:11px;flex:none}
+</style></head><body>
+<header><h1>Kosmográphos <small>experimento · casas</small></h1><div class="sub" id="sub"></div></header>
+<div class="bar">
+  <div class="seg" id="sys"><button data-s="lahiri" class="on">Védico</button><button data-s="tropical">Tropical</button></div>
+  <div class="seg" id="vis"><button data-v="ambos" class="on">Natal + trânsito</button><button data-v="natal">Natal</button><button data-v="tr">Trânsito</button></div>
+</div>
+<div class="leg"><span class="hn" style="gap:4px"><b class="hb card">1</b>angular</span><span class="hn" style="gap:4px"><b class="hb fixo">2</b>sucedente</span><span class="hn" style="gap:4px"><b class="hb mut">3</b>cadente</span></div>
+<div class="leg"><span><i class="dotN"></i><b>em cima</b> = seu mapa (natal)</span><span><i class="dotT"></i><b>embaixo</b> = céu de hoje (trânsito)</span></div>
+<div class="gw">
+  <div class="gh" id="gh"></div>
+  <div class="grid" id="grid"></div>
+</div>
+<div class="how" id="how"></div>
+<div class="det" id="det"></div>
+<script>
+const NATAL_SID={Sol:{deg:333.2710},Lua:{deg:244.2879},Mercurio:{deg:312.4473},Venus:{deg:287.8097},Marte:{deg:171.6273,rx:true},Jupiter:{deg:196.0056,rx:true},Saturno:{deg:176.9589,rx:true},Urano:{deg:220.9934,rx:true},Netuno:{deg:243.4004},Plutao:{deg:182.7183,rx:true},Rahu:{deg:85.5660},Ketu:{deg:265.5660},Lilith:{deg:235.8674},Quiron:{deg:25.5505},ASC:118.6273};
+const AYA_N=23.6086;
+const TR={lahiri:{"Sol":{"deg":256.08},"Lua":{"deg":180.38},"Mercurio":{"deg":255.66},"Venus":{"deg":209.25},"Marte":{"deg":135.63},"Jupiter":{"deg":122.21,"rx":true},"Saturno":{"deg":344.09},"Urano":{"deg":38.07,"rx":true},"Netuno":{"deg":337.48},"Plutao":{"deg":280.11},"Rahu":{"deg":297.22},"Quiron":{"deg":2.04},"Lilith":{"deg":257.839}},
+tropical:{"Sol":{"deg":280.32},"Lua":{"deg":204.61},"Mercurio":{"deg":279.9},"Venus":{"deg":233.49},"Marte":{"deg":159.87},"Jupiter":{"deg":146.44,"rx":true},"Saturno":{"deg":8.33},"Urano":{"deg":62.3,"rx":true},"Netuno":{"deg":1.72},"Plutao":{"deg":304.35},"Rahu":{"deg":321.46},"Quiron":{"deg":26.28,"rx":true},"Lilith":{"deg":282.076}}};
+for(const s in TR)TR[s].Ketu={deg:(TR[s].Rahu.deg+180)%360};
+const PL=['Sol','Lua','Mercurio','Venus','Marte','Jupiter','Saturno','Urano','Netuno','Plutao','Rahu','Ketu','Quiron','Lilith'];
+const PN={Sol:['☉','Sol'],Lua:['☽','Lua'],Mercurio:['☿','Mercúrio'],Venus:['♀','Vênus'],Marte:['♂','Marte'],Jupiter:['♃','Júpiter'],Saturno:['♄','Saturno'],Urano:['♅','Urano'],Netuno:['♆','Netuno'],Plutao:['♇','Plutão'],Rahu:['☊','Rahu'],Ketu:['☋','Ketu'],Quiron:['⚷','Quíron'],Lilith:['⚸','Lilith']};
+const IMG={Sol:'sol-esfera',Lua:'lua-esfera',Mercurio:'mercurio-esfera',Venus:'venus-esfera',Marte:'marte-esfera',Jupiter:'jupiter-esfera',Saturno:'saturno-esfera',Urano:'urano-esfera',Netuno:'netuno-esfera',Plutao:'plutao-esfera',Rahu:'rahu-medalha',Ketu:'ketu-medalha',Quiron:'quiron-medalha',Lilith:'lilith-medalha'};
+const img=k=>`img/${IMG[k]}.webp`;
+const SG=['Áries','Touro','Gêmeos','Câncer','Leão','Virgem','Libra','Escorpião','Sagitário','Capricórnio','Aquário','Peixes'],SGL=['♈','♉','♊','♋','♌','♍','♎','♏','♐','♑','♒','♓'].map(x=>x+'\uFE0E');
+const EL=['#d4952e','#3d7d3d','#5495bd','#2d5f96'],ELN=['Fogo','Terra','Ar','Água'],MOD=['card','fixo','mut'],MODN=['cardinal','fixo','mutável'];
+const LORD=['Marte','Venus','Mercurio','Lua','Sol','Mercurio','Venus','Marte','Jupiter','Saturno','Saturno','Jupiter'];
+const HOUSE=['Eu · corpo','Valor · recursos','Voz · irmãos','Lar · raízes','Criação · prazer','Rotina · saúde','Parcerias','Transformação','Sentido · fé','Carreira · status','Redes · sonhos','Retiro · inconsciente'];
+const HOUSED=['Como você aparece, seu corpo, seu jeito de começar.','Dinheiro, talentos, o que você valoriza e sustenta.','Fala, escrita, irmãos, vizinhança, aprendizado do dia a dia.','Casa, família, raiz emocional, o chão interno.','Criatividade, romance, filhos, alegria de brincar.','Trabalho diário, saúde, hábitos, serviço.','Casamento, sócios, o outro que te espelha.','Crises, intimidade, heranças, o que morre e renasce.','Filosofia, viagens longas, mestres, fé.','Carreira, reputação, o lugar no mundo.','Amigos, grupos, redes, esperanças.','Isolamento, sonhos, espiritualidade, o que fica oculto.'];
+const ROWS=['Pessoal','Social','Coletivo'];let LAY='seq';const ANG=['angular','sucedente','cadente'],ANGD=['onde a vida age — como o cardinal','onde a vida firma e acumula — como o fixo','onde a vida se adapta e solta — como o mutável'];
+const COLS=[['Propósito','dharma · quem sou','#f6e6c8','#8a5a12'],['Sustento','artha · construir','#dcebd6','#2f5d22'],['Relações','kama · desejar e trocar','#dcebf5','#22577e'],['Libertação','moksha · soltar','#d6e0f0','#1e3f6e']];
+const XROWS=[['Agir','angulares'],['Acumular','sucedentes'],['Soltar','cadentes']];
+const XH=[[1,10,7,4],[5,2,11,8],[9,6,3,12]];
+const NK=[["Ashwini","#c87010"],["Bharani","#aa3333"],["Krittika","#dd6600"],["Rohini","#2a7818"],["Mrigashira","#558822"],["Ardra","#226688"],["Punarvasu","#4477aa"],["Pushya","#5566aa"],["Ashlesha","#557755"],["Magha","#c87010"],["Purva Phalguni","#cc5500"],["Uttara Phalguni","#aa7722"],["Hasta","#228866"],["Chitra","#aa3388"],["Swati","#3366aa"],["Vishakha","#cc4444"],["Anuradha","#336699"],["Jyeshtha","#553388"],["Mula","#992222"],["Purva Ashadha","#226699"],["Uttara Ashadha","#2a7818"],["Shravana","#4455bb"],["Dhanishtha","#336688"],["Shatabhisha","#335577"],["Purva Bhadrapada","#884422"],["Uttara Bhadrapada","#335566"],["Revati","#5566aa"]];
+const NKL=['Ketu','Venus','Sol','Lua','Marte','Rahu','Jupiter','Saturno','Mercurio'];
+const EXA={Sol:0,Lua:1,Marte:9,Mercurio:5,Jupiter:3,Venus:11,Saturno:6,Rahu:1,Ketu:7},OWN={Sol:[4],Lua:[3],Marte:[0,7],Mercurio:[2,5],Jupiter:[8,11],Venus:[1,6],Saturno:[9,10]};
+const PCOL={Sol:'#e0a81e',Lua:'#9a95c0',Mercurio:'#7d8ea3',Venus:'#d47b9b',Marte:'#c94a3a',Jupiter:'#c0803a',Saturno:'#a08a45',Urano:'#2fa3ad',Netuno:'#4c66c8',Plutao:'#8a55ab',Rahu:'#7f8f40',Ketu:'#9a7358',Quiron:'#a9794a',Lilith:'#a04a72'};
+const ASP=[[0,'☌','conjunção','#7a6a45',6],[180,'☍','oposição','#e0892a',6],[120,'△','trígono','#3f7fd0',5],[90,'□','quadratura','#d0483f',5],[60,'✱','sextil','#3aa0a0',3]];
+let SYS='lahiri',VIS='ambos',SEL=null;
+const f2=x=>{const d=Math.floor(x),m=Math.round((x-d)*60);return m===60?`${d+1}°00'`:`${d}°${String(m).padStart(2,'0')}'`};
+function natal(){const o={};for(const k in NATAL_SID){const v=k==='ASC'?NATAL_SID[k]:NATAL_SID[k].deg;const d=SYS==='tropical'?(v+AYA_N)%360:v;o[k]=k==='ASC'?d:{deg:d,rx:NATAL_SID[k].rx}}return o}
+function info(k,deg){const s=Math.floor(deg/30),dd=deg%30,n=Math.floor(deg/(360/27)),pada=Math.floor((deg%(360/27))/(360/108))+1,nav=Math.floor(deg/(360/108))%12;
+  const t=[];if(EXA[k]===s)t.push(['exaltado','g']);else if(EXA[k]!=null&&(EXA[k]+6)%12===s)t.push(['em queda','r']);else if((OWN[k]||[]).includes(s))t.push(['domicílio','g']);
+  const jn=[0,120,240].some(j=>{const x=((deg-j+540)%360)-180;return Math.abs(x)<=360/108});if(jn&&!['Rahu','Ketu','Lilith'].includes(k))t.push(['gandanta','o']);
+  if(SYS==='lahiri'&&nav===s)t.push(['vargottama','p']);if(SYS==='lahiri'&&NKL[n%9]===k)t.push(['estrela própria','b']);
+  return {s,dd,n,pada,nav,dec:Math.floor(dd/10),t}}
+function houseOf(deg,asc){return ((Math.floor(deg/30)-Math.floor(asc/30)+12)%12)+1}
+function render(){const N=natal(),T=TR[SYS],asc=N.ASC,aS=Math.floor(asc/30);
+  document.getElementById('sub').textContent=`Gui · 17/03/1982 · céu de 1 jan 2027 · ${SYS==='lahiri'?'sideral Lahiri':'tropical'} · casas por signo inteiro`;
+  document.getElementById('gh').innerHTML='<div></div>'+(LAY==='seq'?COLS:[COLS[0],COLS[1],COLS[2],COLS[3]]).map(c=>`<div style="background:${c[2]};color:${c[3]}">${c[0]}<small>${c[1]}</small></div>`).join('');
+  let g='';for(let r=0;r<3;r++){g+=LAY==='seq'?`<div class="rl">${ROWS[r]}</div>`:`<div class="rl">${XROWS[r][0]} <small>· ${XROWS[r][1]}</small></div>`;for(let c=0;c<4;c++){const h=LAY==='seq'?r*4+c+1:XH[r][c],s=(aS+h-1)%12;
+    const nat=VIS!=='tr'?PL.filter(k=>N[k]&&Math.floor(N[k].deg/30)===s):[],tr=VIS!=='natal'?PL.filter(k=>T[k]&&Math.floor(T[k].deg/30)===s):[];
+    let nk='';for(let i=0;i<27;i++){const a=i*360/27,b=a+360/27;const lo=Math.max(a,s*30),hi=Math.min(b,s*30+30);if(hi>lo)nk+=`<i class="nk" style="left:calc(2px + ${(lo-s*30)/30*100}% * .96);width:calc(${(hi-lo)/30*100}% * .96 - 1px);background:${SYS==='lahiri'?NK[i][1]:EL[s%4]};opacity:${SYS==='lahiri'?.75:.0}"></i>`}
+    if(SYS==='tropical')for(let d=0;d<3;d++)nk+=`<i class="nk" style="left:calc(2px + ${d*33.33}% * .96);width:calc(33.33% * .96 - 2px);background:${EL[(s+d*4)%12%4]};opacity:.55"></i>`;
+    const dots=(arr,src,cl)=>arr.map(k=>`<i class="pl ${cl}" style="left:calc(2px + ${(src[k].deg%30)/30*100}% * .96);background-image:url(${img(k)})" title="${PN[k][1]}"></i>`).join('');
+    g+=`<div class="cell" data-h="${h}" data-s="${s}"><div class="hn"><b class="hb ${MOD[(h-1)%3]}" title="${ANG[(h-1)%3]}">${h}</b><span>${HOUSE[h-1]}</span></div>
+      <div class="sc ${MOD[s%3]}" style="background:${EL[s%4]}${SG[s].length>10?';font-size:7.6px;padding-left:8px!important;padding-right:8px!important':SG[s].length>8?';font-size:8.5px':''}"><span class="sym">${SGL[s]}</span><span class="scn">${SG[s]}</span></div>
+      <div class="lord">regente ${PN[LORD[s]][1]}</div>
+      <div class="mini"><i class="ax"></i>${nk}${h===1?`<i class="asc" style="left:calc(2px + ${(asc%30)/30*100}% * .96)"></i>`:''}${dots(nat,N,'n')}${dots(tr,T,'t')}</div></div>`}}
+  const G=document.getElementById('grid');G.innerHTML=g;
+  G.querySelectorAll('.cell').forEach(el=>el.onclick=()=>{SEL=+el.dataset.h;render();document.getElementById('det').scrollIntoView({behavior:'smooth',block:'start'})});
+  if(SEL){const rel=(a,b)=>{const d=(b-a+12)%12;return d===4||d===8?['tri','△','#3f7fd0']:d===3||d===9?['sq','□','#d0483f']:d===6?['op','☍','#e0892a']:null};
+    G.querySelectorAll('.cell').forEach(el=>{const h=+el.dataset.h;if(h===SEL)el.classList.add('sel');else{const R=rel(SEL,h);if(R){el.classList.add('rel-'+R[0]);el.insertAdjacentHTML('beforeend',`<span class="rb sym" style="background:${R[2]}">${R[1]}</span>`)}}})}
+  document.getElementById('how').innerHTML=`<b>Como ler:</b> cada quadrado é uma casa da sua vida. As colunas são os quatro objetivos da vida — <b>propósito</b>, <b>sustento</b>, <b>relações</b> e <b>libertação</b>. ${LAY==='seq'?'As linhas vão do pessoal ao coletivo, com as casas em ordem de 1 a 12. O formato do número mostra a força da casa: <b>seta</b> = angular (onde a vida age), <b>quadrado</b> = sucedente (onde ela firma), <b>redondo</b> = cadente (onde ela se adapta) — o mesmo código da modalidade dos signos.':'As linhas mostram a força da casa: nas de <b>agir</b> a vida acontece, nas de <b>acumular</b> ela se firma, nas de <b>soltar</b> ela se transforma. Cada quadrado é um cruzamento: a casa 10, por exemplo, é sustento + agir = carreira.'} Dentro de cada casa está o signo que mora nela e uma régua de 0° a 30°: seus planetas de nascimento ficam <b>em cima</b> da linha e os planetas do céu de hoje <b>embaixo</b>, cada um no grau exato. A faixa colorida na régua são os ${SYS==='lahiri'?'nakshatras':'decanatos'}. Toque numa casa para abrir tudo dela — as casas em <b style="color:#3f7fd0">azul △</b> fluem com ela, as em <b style="color:#d0483f">vermelho □</b> tensionam e a <b style="color:#e0892a">laranja ☍</b> é o espelho.`;
+  renderDet(N,T)}
+function renderDet(N,T){const D=document.getElementById('det');if(!SEL){D.innerHTML='<div class="empty">Toque numa casa acima para abrir a régua completa.</div>';return}
+  const asc=N.ASC,aS=Math.floor(asc/30),h=SEL,s=(aS+h-1)%12,lk=LORD[s];
+  const nat=PL.filter(k=>N[k]&&Math.floor(N[k].deg/30)===s),tr=PL.filter(k=>T[k]&&Math.floor(T[k].deg/30)===s);
+  const lordN=N[lk]?houseOf(N[lk].deg,asc):null,lordT=T[lk]?houseOf(T[lk].deg,asc):null;
+  let H=`<div class="dh"><div class="big">${h}</div><div><h2>Casa ${h} · ${HOUSE[h-1]}</h2><p>${HOUSED[h-1]}</p></div></div>
+  <div class="chips"><span class="chip sc ${MOD[s%3]}" style="background:${EL[s%4]};color:#fff"><span class="sym">${SGL[s]}</span> ${SG[s]}</span><span class="chip">${ELN[s%4]} · ${MODN[s%3]}</span><span class="chip">casa ${ANG[(h-1)%3]} · ${ANGD[(h-1)%3]}</span>${(h-1)%3===s%3?'<span class="chip g">signo e casa na mesma modalidade</span>':''}<span class="chip">regente ${PN[lk][1]}</span>${lordN?`<span class="chip b">${PN[lk][1]} natal na casa ${lordN}</span>`:''}${lordT?`<span class="chip">${PN[lk][1]} hoje na casa ${lordT}</span>`:''}</div>`;
+  H+=`<div class="ruler">${rulerSVG(s,nat,tr,N,T,h===1?asc:null)}</div>`;
+  const row=(k,src,cl)=>{const I=info(k,src[k].deg);return `<div class="pr ${cl}"><img src="${img(k)}" alt=""><div><div class="pt"><span class="sym">${PN[k][0]}</span> ${PN[k][1]} · ${f2(I.dd)}${src[k].rx?' <span style="color:#c0392b">℞</span>':''}</div><div class="pd">${SYS==='lahiri'?`${NK[I.n][0]} · pada ${I.pada} · regente da estrela ${PN[NKL[I.n%9]][1]} · navamsha ${SG[I.nav]}`:`${I.dec+1}º decanato · regente ${PN[LORD[(s+I.dec*4)%12]][1]}`}</div>${I.t.length?`<div class="chips" style="margin:4px 0 0">${I.t.map(x=>`<span class="chip ${x[1]}">${x[0]}</span>`).join('')}</div>`:''}</div></div>`};
+  H+=`<h3>Seu mapa · natal</h3>${nat.length?`<div class="plist">${nat.map(k=>row(k,N,'n')).join('')}</div>`:`<div class="empty">Nenhum planeta natal aqui — a casa é lida pelo signo (${SG[s]}) e pelo regente (${PN[lk][1]}, na casa ${lordN}).</div>`}`;
+  H+=`<h3>Céu de hoje · trânsito</h3>${tr.length?`<div class="plist">${tr.map(k=>row(k,T,'t')).join('')}</div>`:`<div class="empty">Nenhum planeta passando por aqui hoje.</div>`}`;
+  const A=[];tr.forEach(a=>PL.forEach(b=>{if(!N[b])return;const d=Math.abs(((T[a].deg-N[b].deg)%360+540)%360-180);ASP.forEach(([ang,sy,nm,col,orb])=>{if(Math.abs(d-ang)<=orb)A.push({a,b,sy,nm,col,o:Math.abs(d-ang),hb:houseOf(N[b].deg,asc)})})}));
+  nat.forEach(b=>PL.forEach(a=>{if(!T[a]||tr.includes(a))return;const d=Math.abs(((T[a].deg-N[b].deg)%360+540)%360-180);ASP.forEach(([ang,sy,nm,col,orb])=>{if(Math.abs(d-ang)<=orb)A.push({a,b,sy,nm,col,o:Math.abs(d-ang),ha:houseOf(T[a].deg,asc)})})}));
+  A.sort((x,y)=>x.o-y.o);
+  H+=`<h3>Aspectos ativos · céu de hoje × seu mapa</h3>${A.length?A.slice(0,10).map(x=>`<div class="asp"><i class="sym" style="background:${x.col}">${x.sy}</i><span><b>${PN[x.a][1]}</b> (hoje${x.ha?`, casa ${x.ha}`:''}) em ${x.nm} com seu <b>${PN[x.b][1]}</b> (casa ${x.hb||h}) · orbe ${x.o.toFixed(1)}°</span></div>`).join(''):`<div class="empty">Sem aspectos fortes envolvendo esta casa agora.</div>`}`;
+  D.innerHTML=H}
+function rulerSVG(s,nat,tr,N,T,asc){const W=360,x0=10,x1=350,X=d=>x0+(d/30)*(x1-x0),Y=92;let o=`<svg viewBox="0 0 ${W} 215" preserveAspectRatio="none">`;
+  // faixa nakshatra/decanato
+  if(SYS==='lahiri'){for(let i=0;i<27;i++){const a=i*360/27,b=a+360/27,lo=Math.max(a,s*30),hi=Math.min(b,s*30+30);if(hi<=lo)continue;const xa=X(lo-s*30),xb=X(hi-s*30);
+      o+=`<rect x="${xa+.5}" y="${Y+6}" width="${xb-xa-1}" height="16" rx="4" fill="${NK[i][1]}" opacity=".85"/>`;
+      if(xb-xa>34)o+=`<text x="${(xa+xb)/2}" y="${Y+17.5}" font-size="8.5" font-weight="700" fill="#fff" text-anchor="middle">${NK[i][0].replace(/^(Purva|Uttara) /,(m,x)=>x[0]+'. ')}</text>`;
+      for(let p=1;p<4;p++){const pd=a+p*360/108;if(pd>lo&&pd<hi){o+=`<line x1="${X(pd-s*30)}" x2="${X(pd-s*30)}" y1="${Y+6}" y2="${Y+22}" stroke="#fff" stroke-width="1" opacity=".8"/>`}}
+      for(let p=0;p<4;p++){const pa=a+p*360/108,pb=pa+360/108,l2=Math.max(pa,lo),h2=Math.min(pb,hi);if(h2-l2>1.2){const nv=Math.floor(pa/(360/108))%12;o+=`<text x="${(X(l2-s*30)+X(h2-s*30))/2}" y="${Y+32}" font-size="8" fill="${EL[nv%4]}" text-anchor="middle" font-family="Noto Sans Symbols 2,Segoe UI Symbol">${SGL[nv]}</text>`}}}
+    o+=`<text x="${x0}" y="${Y+44}" font-size="7.5" fill="#8a7d63">padas · navamsha</text>`}
+  else{for(let d=0;d<3;d++){const xa=X(d*10),xb=X(d*10+10),ls=(s+d*4)%12;o+=`<rect x="${xa+.5}" y="${Y+6}" width="${xb-xa-1}" height="16" rx="4" fill="${EL[ls%4]}" opacity=".75"/><text x="${(xa+xb)/2}" y="${Y+17.5}" font-size="8.5" font-weight="700" fill="#fff" text-anchor="middle">${d+1}º decanato · ${PN[LORD[ls]][1]}</text>`}}
+  // gandanta
+  [[0,120,240]].flat().forEach(j=>{const a=j-360/108,b=j+360/108;const lo=Math.max(a<0?a+360:a,s*30),hi=Math.min(b,s*30+30);[[a,b],[a+360,b+360]].forEach(([p,q])=>{const l=Math.max(p,s*30),hh=Math.min(q,s*30+30);if(hh>l)o+=`<rect x="${X(l-s*30)}" y="${Y-3}" width="${X(hh-s*30)-X(l-s*30)}" height="6" fill="url(#gd)"/>`})});
+  o=o.replace('<svg viewBox="0 0 360 215" preserveAspectRatio="none">',`<svg viewBox="0 0 360 215" preserveAspectRatio="none"><defs><pattern id="gd" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="2.5" height="5" fill="#e0892a"/></pattern></defs>`);
+  // régua
+  o+=`<line x1="${x0}" x2="${x1}" y1="${Y}" y2="${Y}" stroke="#b9a983" stroke-width="2"/>`;
+  for(let d=0;d<=30;d++){const L=d%10===0?9:d%5===0?6:3;o+=`<line x1="${X(d)}" x2="${X(d)}" y1="${Y-L/2}" y2="${Y+L/2}" stroke="#b9a983" stroke-width="${d%5===0?1.2:.7}"/>`;if(d%5===0)o+=`<text x="${X(d)}" y="${Y+54}" font-size="8" fill="#8a7d63" text-anchor="middle">${d}°</text>`}
+  if(asc!=null){const xa=X(asc%30);o+=`<line x1="${xa}" x2="${xa}" y1="${Y-50}" y2="${Y}" stroke="#b04a8a" stroke-dasharray="3 2" stroke-width="1.5"/><text x="${xa}" y="${Y-53}" font-size="8" fill="#b04a8a" text-anchor="middle" font-weight="700">ASC ${f2(asc%30)}</text>`}
+  // planetas com empilhamento
+  const place=(arr,src,up)=>{const it=arr.map(k=>({k,x:X(src[k].deg%30)})).sort((a,b)=>a.x-b.x);const lv=[];it.forEach(p=>{let l=0;while(lv[l]!=null&&p.x-lv[l]<24)l++;lv[l]=p.x;p.l=l});
+    it.forEach(p=>{const y=up?Y-22-p.l*26:Y+64+p.l*26,r=10;o+=`<line x1="${p.x}" x2="${p.x}" y1="${up?y+r:Y+22}" y2="${up?Y:y-r}" stroke="${PCOL[p.k]}" stroke-width="1" ${up?'':'stroke-dasharray="2 2"'}/><image href="${img(p.k)}" x="${p.x-r}" y="${y-r}" width="${2*r}" height="${2*r}"/>${up?'':`<circle cx="${p.x}" cy="${y}" r="${r+1.5}" fill="none" stroke="#b9a983" stroke-dasharray="2 2"/>`}<text x="${p.x}" y="${up?y-r-2:y+r+9}" font-size="7.5" font-weight="700" fill="${PCOL[p.k]}" text-anchor="middle">${f2(src[p.k].deg%30)}${src[p.k].rx?' ℞':''}</text>`})};
+  if(VIS!=='tr')place(nat,N,true);if(VIS!=='natal')place(tr,T,false);
+  return o+'</svg>'}
+document.getElementById('sys').onclick=e=>{const b=e.target.closest('button');if(!b)return;SYS=b.dataset.s;[...e.currentTarget.children].forEach(x=>x.classList.toggle('on',x===b));render()};
+document.getElementById('vis').onclick=e=>{const b=e.target.closest('button');if(!b)return;VIS=b.dataset.v;[...e.currentTarget.children].forEach(x=>x.classList.toggle('on',x===b));render()};
+SEL=1;render();
+</script></body></html>
